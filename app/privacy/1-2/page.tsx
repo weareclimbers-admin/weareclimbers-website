@@ -22,7 +22,10 @@ export default function PrivacyPolicyV12Page() {
       <LegalDocumentRenderer
         doc={PRIVACY_POLICY_V1_2}
         notice="Cette version s'applique jusqu'au 29 novembre 2026."
-        links={[{ href: '/privacy', label: 'Nouvelle version (1.3), en vigueur à partir du 30 novembre 2026' }]}
+        links={[
+          { href: '/privacy/1-3', label: 'Version suivante (1.3), en vigueur à partir du 30 novembre 2026' },
+          { href: '/privacy', label: 'Version en vigueur' },
+        ]}
       />
       <Footer />
     </>
