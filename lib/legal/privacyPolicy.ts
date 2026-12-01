@@ -5,7 +5,7 @@ import type { LegalDocument } from './types';
  * app mobile grimpeur + webapp coach), servi sur le SITE VITRINE weareclimbers.fr.
  *
  * ⚠️ §8 (sous-traitants) et §9 (cookies) DIVERGENT VOLONTAIREMENT du miroir coach :
- * ils décrivent les sous-traitants réels du SITE VITRINE (Brevo, OVHcloud, Umami
+ * ils décrivent les sous-traitants réels du SITE VITRINE (Brevo, Resend, Umami
  * Cloud EU, Meta Pixel, Vercel), et NON la stack de monitoring de la webapp coach
  * (Sentry / PostHog / Vercel Analytics), hors périmètre des visiteurs du site.
  * NE PAS resynchroniser aveuglément §8/§9 avec le repo coach.
@@ -19,15 +19,20 @@ import type { LegalDocument } from './types';
  * v1.3 (2026-10-26, en vigueur le 2026-11-30) : §2.5 — le coach voit aussi le
  *   planning de renfo si l'élève partage ses séances à venir (même sens que le
  *   §4.6 de la politique de l'app 1.1). La 1.2 reste en ligne sur /privacy/1-2.
+ * v1.4 (2026-12-01, en vigueur le jour même) : §8 — les e-mails transactionnels
+ *   du site passent d'OVHcloud (SMTP) à Resend (envoi depuis l'Irlande, société
+ *   américaine) ; « demandes de démo coach » devient « demandes de contact des
+ *   coachs ». Changement de prestataire sans nouvelle finalité ni nouvelle
+ *   donnée : pas de ré-acceptation. La 1.3 reste en ligne sur /privacy/1-3.
  */
-export const PRIVACY_POLICY_EFFECTIVE_DATE = '2026-11-30';
+export const PRIVACY_POLICY_EFFECTIVE_DATE = '2026-12-01';
 
 export const PRIVACY_POLICY: LegalDocument = {
   key: 'privacy',
   title: 'Politique de Confidentialité',
   subtitle: 'RGPD — Traitement de vos données personnelles',
-  version: '1.3',
-  lastUpdated: '2026-10-26',
+  version: '1.4',
+  lastUpdated: '2026-12-01',
   preamble: `WeAreClimbers SAS attache une grande importance à la protection de vos données personnelles. La présente politique décrit les données collectées, les finalités, les bases légales, les durées de conservation, vos droits, et les modalités d'exercice de ces droits, conformément au Règlement (UE) 2016/679 (RGPD) et à la loi n° 78-17 dite « Informatique et Libertés ».`,
   sections: [
     {
@@ -153,8 +158,8 @@ En cas de violation de données : notification CNIL sous 72h et notification uti
 
 Site vitrine weareclimbers.fr :
 - Vercel Inc. (hébergement du site vitrine) — région Europe
-- Brevo / Sendinblue SAS (France) — gestion des inscriptions à la liste d'attente et des demandes de démo coach, envoi d'emails associés ; données hébergées dans l'Union Européenne
-- OVHcloud SAS (France) — envoi des emails transactionnels du site (formulaire de contact, notifications internes) via serveur SMTP
+- Brevo / Sendinblue SAS (France) — gestion des inscriptions à la liste d'attente et des demandes de contact des coachs, envoi d'emails associés ; données hébergées dans l'Union Européenne
+- Resend, Inc. (États-Unis) — envoi des emails transactionnels du site (confirmation et suivi de commande, remboursement, formulaire de contact, notifications internes) ; envoi depuis l'Union Européenne (Irlande), peut impliquer un transfert vers les États-Unis
 - Umami Cloud EU — mesure d'audience du site, sans cookie tiers, activée uniquement sur consentement ; données hébergées dans l'Union Européenne
 - Meta Platforms, Inc. (Meta Pixel / Facebook) — mesure de nos campagnes publicitaires, activée uniquement sur consentement marketing (opt-in) ; peut impliquer un transfert vers les États-Unis
 
@@ -162,7 +167,7 @@ Application mobile grimpeur et webapp coach :
 - Google LLC (Firebase Auth, Firestore, Storage, Cloud Functions) — données stockées en europe-west9 (Paris, France), pas de transfert hors UE en production
 - Polar Electro Oy (SDK bracelets) — données traitées localement sur votre appareil, pas de transfert serveur Polar par défaut
 
-Lorsque des transferts hors UE sont nécessaires (États-Unis, notamment pour le Meta Pixel), ils sont encadrés par les Clauses Contractuelles Types de la Commission Européenne et/ou par le Data Privacy Framework UE–États-Unis.`,
+Lorsque des transferts hors UE sont nécessaires (États-Unis, notamment pour le Meta Pixel et l'envoi des emails par Resend), ils sont encadrés par les Clauses Contractuelles Types de la Commission Européenne et/ou par le Data Privacy Framework UE–États-Unis.`,
     },
     {
       id: '9',
@@ -174,7 +179,7 @@ Lorsque des transferts hors UE sont nécessaires (États-Unis, notamment pour le
       title: '10. Modifications de la présente politique',
       content: `Toute modification substantielle vous sera notifiée par email et/ou bandeau dans l'application/webapp, et vous serez invité à la ré-accepter au prochain login.
 
-Dernière mise à jour : 26 octobre 2026 — Version 1.3 — En vigueur à partir du 30 novembre 2026`,
+Dernière mise à jour : 1er décembre 2026 — Version 1.4 — En vigueur à partir du 1er décembre 2026`,
     },
   ],
 };

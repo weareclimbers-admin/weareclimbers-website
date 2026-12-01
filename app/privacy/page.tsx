@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
         doc={PRIVACY_POLICY}
         effectiveDate={PRIVACY_POLICY_EFFECTIVE_DATE}
         links={[
-          { href: '/privacy/1-2', label: 'Version précédente (1.2)' },
+          { href: '/privacy/1-3', label: 'Version précédente (1.3)' },
           { href: '/politique-app', label: "Politique de confidentialité de l'application mobile" },
         ]}
       />
