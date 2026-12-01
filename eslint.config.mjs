@@ -34,7 +34,6 @@ const eslintConfig = [
       'node_modules/**',
       'next-env.d.ts',
       'scripts/**',
-      'test-smtp.js',
       'images_output/**',
       'screenshots/**',
     ],
