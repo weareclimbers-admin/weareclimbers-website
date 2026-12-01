@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import nodemailer from 'nodemailer'
+import { CALENDLY_DEMO_URL } from '@/lib/calendly'
+import { isValidEmail, recipientIdempotencyKey, sendEmail } from '@/lib/email/send'
+import { WAC_CONTACT_EMAIL } from '@/lib/email/wacEmail'
+import { safeFirstName } from '@/lib/email/templates/common'
+import { buildCoachLeadAckEmail, buildCoachLeadInternalEmail } from '@/lib/email/templates/leads'
 
 // Lead B2B "WAC Coach" → Brevo (liste dédiée coachs, distincte de la liste B2C).
 // Nécessite les variables d'env : BREVO_API_KEY + BREVO_COACH_LIST_ID.
-// Notifie aussi l'équipe par email (SMTP OVH) — destinataire configurable via
-// COACH_NOTIFY_TO (fallback SMTP_TO). Best-effort : n'échoue jamais la demande.
+// Notifie aussi l'équipe par e-mail (Resend, lib/email/send.ts) — destinataire
+// configurable via COACH_NOTIFY_TO — et envoie un accusé de réception au coach.
+// Best-effort : un e-mail raté n'échoue jamais la demande.
 
 interface CoachLead {
   email: string
@@ -15,79 +20,49 @@ interface CoachLead {
 }
 
 /**
- * Notification interne "nouvelle demande de démo coach".
- * Réutilise le SMTP OVH du formulaire de contact. Ne lève jamais d'exception :
- * le lead est déjà enregistré dans Brevo, un échec d'email ne doit pas casser la demande.
+ * Notification interne "nouvelle demande de démo coach" puis accusé de réception
+ * au prospect. Ne lève jamais : le lead est déjà enregistré dans Brevo.
+ *
+ * L'accusé ne part qu'APRÈS les contrôles du formulaire et l'inscription Brevo,
+ * et ne reprend aucun texte libre (anti-spam) : prénom validé + lien Calendly.
  */
 async function notifyNewCoachLead(lead: CoachLead) {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env
   // Destinataire par défaut (surchargeable via COACH_NOTIFY_TO sans redéploiement)
   const notifyTo = process.env.COACH_NOTIFY_TO || 'julien@weareclimbers.fr'
 
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS || !SMTP_FROM) {
-    console.error('coach-lead: notification email non envoyée (config SMTP manquante)')
-    return
-  }
-
   try {
-    const transporter = nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: parseInt(SMTP_PORT),
-      secure: parseInt(SMTP_PORT) === 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
-      tls: { rejectUnauthorized: true },
-    })
-
-    const rows: [string, string][] = [
-      ['Prénom', lead.name || '—'],
-      ['Structure', lead.structure || '—'],
-      ['Profil', lead.profil || '—'],
-      ['Téléphone', lead.phone || '—'],
-      ['Email', lead.email],
-    ]
-
-    const html = `
-      <div style="font-family: Roboto, Arial, sans-serif; color: #265335; background:#F5ECE5; padding:24px;">
-        <div style="max-width:560px; margin:0 auto; background:#fff; border:2px solid #265335;">
-          <div style="background:#265335; color:#F5ECE5; padding:20px 24px; font-family:'Syne',Arial,sans-serif; font-weight:700; text-transform:uppercase;">
-            Nouvelle demande de démo — WAC Coach
-          </div>
-          <table style="width:100%; border-collapse:collapse; padding:24px;">
-            <tbody>
-              ${rows
-                .map(
-                  ([k, v]) =>
-                    `<tr>
-                       <td style="padding:12px 24px; border-bottom:1px solid #E6D5C7; font-weight:700; width:120px;">${k}</td>
-                       <td style="padding:12px 24px; border-bottom:1px solid #E6D5C7;">${v}</td>
-                     </tr>`,
-                )
-                .join('')}
-            </tbody>
-          </table>
-          <div style="padding:0 24px 24px; font-size:13px; opacity:.7;">
-            Ce contact a été ajouté à la liste Brevo « Coachs ». Pense à le recontacter.
-          </div>
-        </div>
-      </div>`
-
-    await transporter.sendMail({
-      from: `"WAC Coach" <${SMTP_FROM}>`,
+    await sendEmail({
+      tag: 'coach-lead/interne',
       to: notifyTo,
+      email: buildCoachLeadInternalEmail(lead),
       replyTo: lead.email,
-      subject: `🎓 Demande de démo — ${lead.name || 'Coach'}${lead.structure ? ` (${lead.structure})` : ''}`,
-      html,
+      fromName: 'WAC Coach',
     })
+
+    if (isValidEmail(lead.email)) {
+      await sendEmail({
+        tag: 'coach-lead/accuse',
+        to: lead.email,
+        email: buildCoachLeadAckEmail({ firstName: safeFirstName(lead.name), calendlyUrl: CALENDLY_DEMO_URL }),
+        replyTo: WAC_CONTACT_EMAIL,
+        idempotencyKey: recipientIdempotencyKey('coach-lead-ack', lead.email),
+      })
+    }
   } catch (err) {
     console.error('coach-lead: échec envoi notification email', err)
   }
+}
+
+/** Champ texte facultatif : chaîne nettoyée, sinon undefined. */
+function optionalText(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined
 }
 
 export async function POST(request: NextRequest) {
   try {
     const { email, name, structure, profil, phone } = await request.json()
 
-    if (!email || !email.includes('@')) {
+    if (typeof email !== 'string' || !email.includes('@')) {
       return NextResponse.json({ error: 'Email invalide' }, { status: 400 })
     }
 
@@ -99,7 +74,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Configuration serveur manquante' }, { status: 500 })
     }
 
-    const lead: CoachLead = { email: email.toLowerCase().trim(), name, structure, profil, phone }
+    const lead: CoachLead = {
+      email: email.toLowerCase().trim(),
+      name: optionalText(name),
+      structure: optionalText(structure),
+      profil: optionalText(profil),
+      phone: optionalText(phone),
+    }
 
     const contactData = {
       email: lead.email,

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { CALENDLY_DEMO_URL } from '@/lib/calendly'
 
 /**
  * Formulaire lead B2B "WAC Coach" — qualifie le lead (structure + profil + tél),
@@ -10,8 +11,6 @@ import { useState } from 'react'
  * la foulée, sans passer par un email intermédiaire).
  */
 
-// Page de réservation Calendly (démo 45 min). Publique : peut vivre en clair.
-const CALENDLY_DEMO_URL = 'https://calendly.com/julien-weareclimbers/45min'
 const CALENDLY_WIDGET_JS = 'https://assets.calendly.com/assets/external/widget.js'
 const CALENDLY_WIDGET_CSS = 'https://assets.calendly.com/assets/external/widget.css'
 
