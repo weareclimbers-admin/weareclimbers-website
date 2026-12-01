@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import Image from 'next/image'
 import { motion } from 'motion/react'
 import { Reveal, TitleReveal, CountUp } from '@/components/Reveal'
@@ -8,8 +7,9 @@ import TopoLines from '@/components/TopoLines'
 import Magnetic from '@/components/Magnetic'
 import CoachHeroCard from './CoachHeroCard'
 import ScreenFrame from './ScreenFrame'
-import CoachLeadForm from './CoachLeadForm'
+import { Etapes, Livrables, Publics, ConfianceEtFaq, AppelFinal, NouvelOnglet } from './Accompagnement'
 import { COACH_VIDEOS, type CoachVideoId } from '@/lib/coachVideos'
+import { DIAGNOSTIC_DUREE, TARIFS_URL, ESPACE_COACH_URL } from '@/content/coachs-accompagnement'
 
 /* Le parcours du coach, du constat à la séance — un bénéfice par bloc.
    `video` : tuto de la webapp coach (lib/coachVideos.ts) ; s'il n'est pas (ou plus)
@@ -84,14 +84,17 @@ const FEATURES: {
   },
 ]
 
-const COACH_OFFERS_URL = 'https://coach.weareclimbers.fr/tarifs'
+/* Événements Umami de la page (kebab-case FR) :
+   - coachs-cta-hero         « Réserver un diagnostic gratuit » du hero (→ #diagnostic)
+   - coachs-tarifs-hero      « Voir les tarifs » du hero
+   - coachs-cta-relais       « Réserver un diagnostic gratuit » entre deux démos (data : emplacement = relais-1 | relais-2)
+   - coachs-tarifs-relais    lien vers les tarifs entre deux démos (data : emplacement = relais-1 | relais-2)
+   - coachs-cta-club         « Réserver un diagnostic » de la carte Clubs (→ #diagnostic)
+   - coachs-cta-independant  « Voir les formules » de la carte Coachs indépendants
+   - coachs-cta-final        « Réserver mon diagnostic » de l'appel final (Calendly)
+   - coachs-recontact        envoi du formulaire court « on te recontacte » (CoachLeadForm) */
 
-/* Événements Umami de la page (noms FIGÉS, kebab-case FR) :
-   - clic-demo-coach    bouton « Réserver une démo / ma démo » (data : emplacement = hero | relais-1 | relais-2)
-   - clic-offres-coach  lien vers les offres (data : emplacement = hero | relais-1 | relais-2 | final)
-   - demande-demo-coach envoi du formulaire de démo (CoachLeadForm) */
-
-/** Relais entre deux démos : phrase + « Réserver ma démo » + accès gratuit, alignés sur les titres. */
+/** Relais entre deux démos : phrase + « Réserver un diagnostic gratuit » + tarifs, alignés sur les titres. */
 function DemoRelay({ id, text }: { id: string; text: string }) {
   return (
     <Reveal>
@@ -101,20 +104,22 @@ function DemoRelay({ id, text }: { id: string; text: string }) {
         </p>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
           <Magnetic>
-            <a href="#demo" className="btn-secondary inline-block" data-umami-event="clic-demo-coach" data-umami-event-emplacement={id}>
-              Réserver ma démo
+            <a href="#diagnostic" className="btn-secondary inline-block" data-umami-event="coachs-cta-relais" data-umami-event-emplacement={id}>
+              Réserver un diagnostic gratuit
             </a>
           </Magnetic>
+          {/* Vert souligné d'orange : l'orange seul sur le beige n'atteint pas le contraste AA du texte courant */}
           <a
-            href={COACH_OFFERS_URL}
+            href={TARIFS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline font-bold hover:opacity-80"
-            style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-secondary-orange)' }}
-            data-umami-event="clic-offres-coach"
+            className="inline-flex items-center min-h-[44px] underline decoration-2 underline-offset-4 font-bold hover:opacity-80"
+            style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-green)', textDecorationColor: 'var(--color-secondary-orange)' }}
+            data-umami-event="coachs-tarifs-relais"
             data-umami-event-emplacement={id}
           >
             ou essaie-le gratuitement →
+            <NouvelOnglet />
           </a>
         </div>
       </div>
@@ -153,10 +158,11 @@ export default function CoachLanding() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 120, damping: 18 }}
               >
-                Pour les coachs & les clubs d'escalade
+                Pour les entraîneurs de club et les coachs
               </motion.p>
+              {/* Espace finale de la 1re ligne : le texte du titre reste « …ressenti, décide… » (SEO, lecteurs d'écran) */}
               <TitleReveal
-                lines={['Vois leur forme.', 'Programme mieux.', 'Vérifie le résultat.']}
+                lines={['Coache au ressenti, ', 'décide en confiance.']}
                 as="h1"
                 className="text-4xl md:text-5xl lg:text-6xl mb-7"
                 style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-primary-beige)', lineHeight: '1.08' }}
@@ -168,51 +174,59 @@ export default function CoachLanding() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 120, damping: 18, delay: 0.25 }}
               >
-                Sommeil, récupération, charge réelle&nbsp;: WAC&nbsp;Coach te montre ce que vivent tes grimpeurs entre deux séances. Tu programmes en conséquence, tu testes ton plan avant de l'envoyer, et tu vois ce qui a vraiment été fait.
+                Chaque lundi, une phrase par grimpeur&nbsp;: qui ménager, qui pousser, et pourquoi. Sans changer ta façon de coacher.
               </motion.p>
               <motion.div
-                className="flex flex-col sm:flex-row gap-4"
+                className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-7"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 120, damping: 18, delay: 0.35 }}
               >
                 <Magnetic>
-                  <a href="#demo" className="btn-secondary inline-block" data-umami-event="clic-demo-coach" data-umami-event-emplacement="hero">
-                    Réserver une démo
+                  <a href="#diagnostic" className="btn-secondary inline-block" data-umami-event="coachs-cta-hero">
+                    Réserver un diagnostic gratuit
                   </a>
                 </Magnetic>
-                <Magnetic>
-                  <a
-                    href={COACH_OFFERS_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-beige inline-block"
-                    data-umami-event="clic-offres-coach"
-                    data-umami-event-emplacement="hero"
-                  >
-                    Voir les offres
-                  </a>
-                </Magnetic>
-                <Magnetic>
-                  <a href="#produit" className="btn-beige inline-block">Voir comment ça marche</a>
-                </Magnetic>
-              </motion.div>
-              <motion.p
-                className="mt-6 text-sm"
-                style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-beige)', opacity: 0.75 }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.75 }}
-                transition={{ type: 'spring', stiffness: 120, damping: 18, delay: 0.5 }}
-              >
-                Déjà coach chez nous ?{' '}
+                {/* Lien secondaire : beige souligné d'orange (l'orange seul sur le vert n'atteint pas le contraste AA) */}
                 <a
-                  href="https://coach.weareclimbers.fr"
+                  href={TARIFS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline font-bold hover:opacity-80"
-                  style={{ color: 'var(--color-secondary-orange)' }}
+                  className="inline-flex items-center min-h-[44px] underline decoration-2 underline-offset-4 font-bold hover:opacity-80"
+                  style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-beige)', textDecorationColor: 'var(--color-secondary-orange)' }}
+                  data-umami-event="coachs-tarifs-hero"
+                >
+                  Voir les tarifs
+                  <NouvelOnglet />
+                </a>
+              </motion.div>
+              <motion.p
+                className="mt-4 text-sm"
+                style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-beige)' }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.9 }}
+                transition={{ type: 'spring', stiffness: 120, damping: 18, delay: 0.45 }}
+              >
+                {DIAGNOSTIC_DUREE} en visio, sans engagement.
+              </motion.p>
+              <motion.p
+                className="mt-6 text-sm"
+                style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-beige)' }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.9 }}
+                transition={{ type: 'spring', stiffness: 120, damping: 18, delay: 0.5 }}
+              >
+                Déjà coach chez nous&nbsp;?{' '}
+                {/* Texte beige souligné d'orange : l'orange seul sur le vert n'atteint pas le contraste AA */}
+                <a
+                  href={ESPACE_COACH_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center min-h-[44px] underline decoration-2 underline-offset-4 font-bold hover:opacity-80"
+                  style={{ color: 'var(--color-primary-beige)', textDecorationColor: 'var(--color-secondary-orange)' }}
                 >
                   Accéder à mon espace →
+                  <NouvelOnglet />
                 </a>
               </motion.p>
             </div>
@@ -278,18 +292,18 @@ export default function CoachLanding() {
         </div>
       </section>
 
-      {/* ───────────── DU RESSENTI À LA SÉANCE ───────────── */}
+      {/* ───────────── TON RESSENTI A DE LA VALEUR ───────────── */}
       <section id="produit" className="py-20 md:py-28" style={{ backgroundColor: 'var(--color-secondary-beige-light)' }}>
         <div className="container-custom">
           <div className="max-w-3xl mx-auto text-center">
             <Reveal>
               <h2 className="text-3xl md:text-5xl mb-6" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-primary-green)', lineHeight: '1.15' }}>
-                Du ressenti à la donnée. De la donnée à la séance.
+                Ton ressenti a de la valeur. Donne-lui des repères.
               </h2>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="text-lg md:text-xl leading-relaxed" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-green)' }}>
-                Tes grimpeurs portent le bracelet WAC et utilisent l'app. Toi, tu retrouves leur forme, leur charge et leur récupération dans ton espace coach, sans avoir à leur demander. Et tu ne t'arrêtes pas au constat&nbsp;: tu programmes, tu testes et tu ajustes au même endroit.
+                Tu connais tes grimpeurs mieux que personne. Mais entre deux séances, tu ne vois ni leurs nuits, ni leur récupération, ni la charge qu’ils accumulent ailleurs. WAC t’apporte ces repères, pour que tes décisions reposent sur ton expérience et sur leurs données.
               </p>
             </Reveal>
           </div>
@@ -379,46 +393,17 @@ export default function CoachLanding() {
         </div>
       </section>
 
-      {/* ───────────── COMMENT ÇA MARCHE ───────────── */}
-      <section className="py-20 md:py-28" style={{ backgroundColor: 'var(--color-secondary-beige-light)' }}>
-        <div className="container-custom">
-          <Reveal>
-            <h2 className="text-3xl md:text-5xl text-center mb-16" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-primary-green)' }}>
-              Comment ça marche.
-            </h2>
-          </Reveal>
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {[
-              { n: '1', t: 'Ton grimpeur s\'équipe', d: 'Il porte le bracelet WAC et utilise l\'app au quotidien.' },
-              { n: '2', t: 'Ses données remontent', d: 'Sommeil, récup, charge\u00a0: tout se synchronise tout seul, sans saisie de ta part.' },
-              { n: '3', t: 'Tu programmes, il reçoit', d: 'Ta séance arrive dans son app avec tes consignes. Il la fait, tu vois le résultat, tu ajustes.' },
-            ].map((s, i) => (
-              <Reveal key={s.n} delay={i * 0.1}>
-                <div className="text-center">
-                  <motion.div
-                    className="w-14 h-14 mx-auto mb-5 flex items-center justify-center text-2xl relative"
-                    style={{ backgroundColor: 'var(--color-secondary-orange)', color: 'var(--color-primary-beige)', fontFamily: 'var(--font-syne)', fontWeight: 700 }}
-                    whileHover={{ scale: 1.1, rotate: -3 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-                  >
-                    <span className="absolute top-0 right-0 w-2.5 h-2.5" style={{ backgroundColor: 'var(--color-primary-green)' }} />
-                    {s.n}
-                  </motion.div>
-                  <h3 className="text-lg md:text-xl mb-2" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, color: 'var(--color-primary-green)' }}>{s.t}</h3>
-                  <p style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-green)', lineHeight: '1.6' }}>{s.d}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ───────────── PREUVE / RÉASSURANCE ───────────── */}
       <section className="py-16 md:py-24" style={{ backgroundColor: 'var(--color-secondary-beige-light)' }}>
         <div className="container-custom">
           <Reveal>
-            <p className="text-center text-sm uppercase tracking-[0.22em] font-bold mb-12" style={{ fontFamily: 'var(--font-syne)', color: 'var(--color-secondary-orange)' }}>
+            <p className="text-center text-sm uppercase tracking-[0.22em] font-bold mb-4" style={{ fontFamily: 'var(--font-syne)', color: 'var(--color-secondary-orange)' }}>
               Ils nous font déjà confiance
+            </p>
+          </Reveal>
+          <Reveal delay={0.03}>
+            <p className="text-center text-lg md:text-xl mb-12" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, color: 'var(--color-primary-green)', lineHeight: '1.3' }}>
+              Partenaire officiel de la Ligue Nouvelle-Aquitaine FFME
             </p>
           </Reveal>
 
@@ -426,7 +411,6 @@ export default function CoachLanding() {
             <div className="flex flex-wrap items-center justify-center gap-10 md:gap-20 mb-12">
               {[
                 { src: '/liguenaffme.png', alt: 'Ligue Nouvelle-Aquitaine FFME' },
-                { src: '/logo-tag.jpg', alt: 'Le TAG — Tournefeuille' },
                 { src: '/logo-esm.jpg', alt: 'Entente Sportive de Massy' },
               ].map((logo) => (
                 <div key={logo.src} className="relative h-20 md:h-24 w-36 md:w-44">
@@ -434,6 +418,7 @@ export default function CoachLanding() {
                     src={logo.src}
                     alt={logo.alt}
                     fill
+                    sizes="(min-width: 768px) 176px, 144px"
                     className="object-contain"
                     style={{ mixBlendMode: 'multiply' }}
                   />
@@ -444,47 +429,18 @@ export default function CoachLanding() {
 
           <Reveal delay={0.1}>
             <p className="max-w-3xl mx-auto text-center text-lg md:text-xl leading-relaxed" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-green)' }}>
-              Développé main dans la main avec la <strong>Ligue Nouvelle-Aquitaine de la FFME</strong>. Et déjà, des clubs de référence nous font confiance&nbsp;: <strong>le TAG</strong> (Tournefeuille) et l'<strong>ES Massy</strong>.
+              Développé main dans la main avec la <strong>Ligue Nouvelle-Aquitaine de la FFME</strong>. Et déjà, un club de référence nous fait confiance&nbsp;: l’<strong>ES Massy</strong>.
             </p>
           </Reveal>
         </div>
       </section>
 
-      {/* ───────────── CTA / LEAD ───────────── */}
-      <section id="demo" className="relative overflow-hidden py-20 md:py-28 scroll-mt-24" style={{ backgroundColor: 'var(--color-primary-green)' }}>
-        <TopoLines opacity={0.1} />
-        <div className="container-custom relative z-10 text-center">
-          <Reveal>
-            <h2 className="text-3xl md:text-5xl mb-4" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-primary-beige)' }}>
-              Essaie-le avec un de tes grimpeurs.
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="text-lg md:text-xl mb-10 max-w-2xl mx-auto" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-beige)', opacity: 0.9, lineHeight: '1.6' }}>
-              Réserve ta démo&nbsp;: on regarde ensemble comment l'adapter à ton groupe. Tu préfères tester seul&nbsp;? L'offre Découverte est gratuite, sans limite de durée, et ta première programmation est offerte.
-            </p>
-          </Reveal>
-          <Reveal delay={0.15}>
-            <CoachLeadForm />
-          </Reveal>
-          <Reveal delay={0.2}>
-            <p className="mt-8 text-sm" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-beige)', opacity: 0.85 }}>
-              Tu veux d'abord voir les tarifs&nbsp;?{' '}
-              <a
-                href={COACH_OFFERS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline font-bold hover:opacity-80"
-                style={{ color: 'var(--color-secondary-orange)' }}
-                data-umami-event="clic-offres-coach"
-                data-umami-event-emplacement="final"
-              >
-                Voir les offres →
-              </a>
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      {/* ───────────── DÉMARCHE D'ACCOMPAGNEMENT (components/coachs/Accompagnement.tsx) ───────────── */}
+      <Etapes />
+      <Livrables />
+      <Publics />
+      <ConfianceEtFaq />
+      <AppelFinal />
     </main>
   )
 }
