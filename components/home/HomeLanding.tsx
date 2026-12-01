@@ -497,7 +497,6 @@ export default function HomeLanding() {
           {[
             { type: 'img' as const, src: '/liguenaffme.png', alt: 'Ligue Nouvelle-Aquitaine FFME' },
             { type: 'text' as const, text: 'Objectif de campagne atteint à 100 %' },
-            { type: 'img' as const, src: '/logo-tag.jpg', alt: 'Le TAG — Tournefeuille' },
             { type: 'text' as const, text: 'Vu dans Vertige Média' },
             { type: 'img' as const, src: '/logo-esm.jpg', alt: 'Entente Sportive de Massy' },
             { type: 'text' as const, text: 'Développé avec des coachs fédéraux' },
