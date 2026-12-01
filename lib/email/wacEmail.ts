@@ -15,12 +15,20 @@
  * les polices web). Chaque bloc produit son HTML ET son texte brut : la
  * version texte de l'e-mail est construite en même temps que le HTML.
  *
- * Sécurité : tout texte passé aux blocs est échappé. Seul `**gras**` est
- * interprété (après échappement). Les URL hors https:, http: et mailto: sont
- * remplacées par « # ».
+ * Sécurité : tout texte passé aux blocs est échappé. Seuls `**gras**`,
+ * `[libellé](https://…)` et le retour à la ligne sont interprétés (après
+ * échappement). Les URL hors https:, http: et mailto: sont remplacées par
+ * « # » (bouton, lien, pied) ou laissées en texte brut (lien en ligne).
+ *
+ * 1.1.0 (01/12/2026) : raison sociale « WeAreClimbers SAS » dans le pied, lien
+ * en ligne `[libellé](url)` dans tous les textes enrichis (donc aussi par
+ * élément de liste), retour à la ligne conservé (adresse sur plusieurs lignes
+ * dans facts / callout), callout « alerte » (filet orange), `signOff`
+ * personnalisable, version texte sans lignes vides en double, `**` dans
+ * heading, steps([]) sans rendu.
  */
 
-export const WAC_EMAIL_VERSION = '1.0.0';
+export const WAC_EMAIL_VERSION = '1.1.0';
 
 export const WAC_COLORS = {
   green: '#265335',
@@ -57,14 +65,39 @@ export function safeUrl(url: string): string {
   return /^(https?:\/\/|mailto:)/i.test(u) ? escapeHtml(u) : '#';
 }
 
-/** Texte enrichi minimal : échappé, puis **gras** devient <strong>. */
-function rich(text: string): string {
-  return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+/**
+ * Lien en ligne `[libellé](url)`. Seules les URL https, http et mailto sont
+ * reconnues : toute autre forme reste du texte (échappé). Pas de « ) » ni
+ * d'espace dans l'URL.
+ */
+const INLINE_LINK = /\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)/gi;
+
+/**
+ * Texte enrichi minimal, appliqué APRÈS échappement : [libellé](url) devient un
+ * lien, **gras** devient <strong>, un retour à la ligne devient <br>.
+ * L'URL capturée est déjà échappée, donc sûre dans l'attribut href.
+ * `linkColor` : beige sur les fonds verts (note du bloc code).
+ */
+function rich(text: string, linkColor: string = C.green): string {
+  return escapeHtml(text)
+    .replace(INLINE_LINK, `<a href="$2" style="color:${linkColor};font-weight:700;text-decoration:underline;">$1</a>`)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\r?\n/g, '<br>');
 }
 
-/** Version texte : retire les marqueurs **gras**. */
+/** Version texte : [libellé](url) devient « libellé (url) », retire les marqueurs **gras**. */
 function plain(text: string): string {
-  return String(text ?? '').replace(/\*\*(.+?)\*\*/g, '$1');
+  return String(text ?? '')
+    .replace(INLINE_LINK, (_m, label: string, url: string) => {
+      const shown = url.replace(/^mailto:/i, '');
+      return label === shown ? label : `${label} (${shown})`;
+    })
+    .replace(/\*\*(.+?)\*\*/g, '$1');
+}
+
+/** Version texte d'une valeur sur plusieurs lignes : lignes suivantes indentées. */
+function indent(text: string): string {
+  return text.replace(/\r?\n/g, '\n  ');
 }
 
 // ── Blocs ───────────────────────────────────────────────────────────────────
@@ -90,15 +123,15 @@ export function note(text: string): EmailBlock {
   };
 }
 
-/** Intertitre dans le corps. */
+/** Intertitre dans le corps. Accepte **gras**. */
 export function heading(text: string): EmailBlock {
   return {
-    html: `<p style="margin:26px 0 10px;font:700 15px/1.3 ${HF};letter-spacing:.02em;text-transform:uppercase;color:${C.green};">${escapeHtml(text)}</p>`,
+    html: `<p style="margin:26px 0 10px;font:700 15px/1.3 ${HF};letter-spacing:.02em;text-transform:uppercase;color:${C.green};">${rich(text)}</p>`,
     text: `${plain(text).toUpperCase()}`,
   };
 }
 
-/** Liste à puces carrées orange. Accepte **gras**. */
+/** Liste à puces carrées orange. Accepte **gras** et un [lien](url) par élément. */
 export function list(items: string[]): EmailBlock {
   const rows = items
     .map(
@@ -108,7 +141,7 @@ export function list(items: string[]): EmailBlock {
     .join('');
   return {
     html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;">${rows}</table>`,
-    text: items.map((it) => `- ${plain(it)}`).join('\n'),
+    text: items.map((it) => `- ${indent(plain(it))}`).join('\n'),
   };
 }
 
@@ -158,7 +191,11 @@ export function bigValue(opts: {
   return { html, text };
 }
 
-/** Tableau libellé / valeur (récap de commande, faits clés…). `detail` = petite ligne sous le libellé. */
+/**
+ * Tableau libellé / valeur (récap de commande, faits clés…). `detail` = petite
+ * ligne sous le libellé. Une valeur peut tenir sur plusieurs lignes (adresse :
+ * séparer les lignes par \n).
+ */
 export function facts(rows: Array<{ label: string; value: string; detail?: string }>): EmailBlock {
   const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;background:${C.light};">
     ${rows
@@ -172,7 +209,7 @@ export function facts(rows: Array<{ label: string; value: string; detail?: strin
       .join('')}
   </table>`;
   const text = rows
-    .map((r) => `${plain(r.label)}${r.detail ? ` (${plain(r.detail)})` : ''} : ${plain(r.value)}`)
+    .map((r) => `${plain(r.label)}${r.detail ? ` (${plain(r.detail)})` : ''} : ${indent(plain(r.value))}`)
     .join('\n');
   return { html, text };
 }
@@ -219,6 +256,7 @@ export function steps(opts: {
   nextTag?: string;
   caption?: string;
 }): EmailBlock {
+  if (opts.items.length === 0) return { html: '', text: '' };
   const currentTag = opts.currentTag ?? 'Ton palier';
   const nextTag = opts.nextTag ?? 'Prochain';
   const width = `${Math.floor(100 / opts.items.length)}%`;
@@ -271,20 +309,25 @@ export function code(opts: { label: string; value: string; note?: string }): Ema
     <tr><td align="center" style="padding:20px 12px;">
       <div style="font:700 11px/1 ${HF};letter-spacing:.16em;text-transform:uppercase;color:${C.orange};">${escapeHtml(opts.label)}</div>
       <div style="margin-top:10px;font:700 36px/1 'Courier New', Courier, monospace;letter-spacing:.3em;color:${C.beige};">${escapeHtml(opts.value)}</div>
-      ${opts.note ? `<div style="margin-top:10px;font:400 13px/1.4 ${BF};color:${C.light};">${rich(opts.note)}</div>` : ''}
+      ${opts.note ? `<div style="margin-top:10px;font:400 13px/1.4 ${BF};color:${C.light};">${rich(opts.note, C.beige)}</div>` : ''}
     </td></tr>
   </table>`;
   return { html, text: `${opts.label} : ${opts.value}${opts.note ? `\n${plain(opts.note)}` : ''}` };
 }
 
-/** Encadré d'information neutre (beige foncé). Accepte **gras**. */
-export function callout(text: string, title?: string): EmailBlock {
-  const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;background:${C.light};border-left:4px solid ${C.green};">
+/**
+ * Encadré beige foncé. `tone` 'info' (filet vert, par défaut) ou 'alerte'
+ * (filet orange : paiement échoué, colis retourné…). Accepte **gras**, [lien](url)
+ * et les retours à la ligne.
+ */
+export function callout(text: string, title?: string, tone: 'info' | 'alerte' = 'info'): EmailBlock {
+  const rule = tone === 'alerte' ? C.orange : C.green;
+  const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;background:${C.light};border-left:4px solid ${rule};">
     <tr><td style="padding:14px 16px;font:400 14px/1.55 ${BF};color:${C.green};">${
       title ? `<div style="font:700 12px/1.2 ${HF};text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">${escapeHtml(title)}</div>` : ''
     }${rich(text)}</td></tr>
   </table>`;
-  return { html, text: `${title ? `${plain(title)} : ` : ''}${plain(text)}` };
+  return { html, text: `${title ? `${plain(title)} : ` : ''}${indent(plain(text))}` };
 }
 
 // ── Gabarit complet ─────────────────────────────────────────────────────────
@@ -338,6 +381,11 @@ export interface RenderEmailOptions {
   blocks: EmailBlock[];
   /** 'julien' par défaut (sauf interne : 'none'). */
   signature?: 'julien' | 'equipe' | 'none';
+  /**
+   * Formule avant la signature. Par défaut « À bientôt au pied du mur, »
+   * (« Bien cordialement, » pour les parents).
+   */
+  signOff?: string;
   /** Remplace la raison et/ou les liens du pied par défaut du public. */
   footer?: { reason?: string; links?: FooterLink[] };
 }
@@ -354,15 +402,15 @@ export function renderEmail(opts: RenderEmailOptions): RenderedEmail {
     links: opts.footer?.links ?? FOOTERS[opts.audience].links,
   };
   const signature = opts.signature ?? (opts.audience === 'interne' ? 'none' : 'julien');
-  const signOff = opts.audience === 'parent' ? 'Bien cordialement,' : 'À bientôt au pied du mur,';
+  const signOff = opts.signOff ?? (opts.audience === 'parent' ? 'Bien cordialement,' : 'À bientôt au pied du mur,');
 
   let signatureHtml = '';
   let signatureText = '';
   if (signature === 'julien') {
-    signatureHtml = `<p style="margin:28px 0 0;font:400 15px/1.5 ${BF};color:${C.green};">${signOff}<br><strong>Julien</strong><br><span style="font-size:13px;color:${C.muted};">Fondateur de We Are Climbers</span></p>`;
+    signatureHtml = `<p style="margin:28px 0 0;font:400 15px/1.5 ${BF};color:${C.green};">${escapeHtml(signOff)}<br><strong>Julien</strong><br><span style="font-size:13px;color:${C.muted};">Fondateur de We Are Climbers</span></p>`;
     signatureText = `${signOff}\nJulien\nFondateur de We Are Climbers`;
   } else if (signature === 'equipe') {
-    signatureHtml = `<p style="margin:28px 0 0;font:400 15px/1.5 ${BF};color:${C.green};">${signOff}<br><strong>L'équipe We Are Climbers</strong></p>`;
+    signatureHtml = `<p style="margin:28px 0 0;font:400 15px/1.5 ${BF};color:${C.green};">${escapeHtml(signOff)}<br><strong>L'équipe We Are Climbers</strong></p>`;
     signatureText = `${signOff}\nL'équipe We Are Climbers`;
   }
 
@@ -411,25 +459,23 @@ export function renderEmail(opts: RenderEmailOptions): RenderedEmail {
   </td></tr>
   <tr><td class="wac-px" style="padding:22px 36px 8px;font:400 12px/1.6 ${BF};color:${C.muted};">
     ${escapeHtml(footer.reason)}${linksHtml ? `<br>${linksHtml}` : ''}<br>
-    We Are Climbers SAS · 64210 Bidart
+    WeAreClimbers SAS · 64210 Bidart
   </td></tr>
 </table>
 </td></tr></table>
 </body></html>`;
 
+  // Une ligne vide entre deux blocs, jamais deux (blocs vides, signature 'none'…).
   const text = [
     opts.title.toUpperCase(),
-    '',
-    ...opts.blocks.map((b) => b.text + '\n'),
+    ...opts.blocks.map((b) => b.text.trim()).filter(Boolean),
     signatureText,
-    '',
-    '--',
-    footer.reason,
-    linksText,
-    'We Are Climbers SAS · 64210 Bidart',
+    ['--', footer.reason, linksText, 'WeAreClimbers SAS · 64210 Bidart'].filter(Boolean).join('\n'),
   ]
-    .filter((line, i, arr) => !(line === '' && arr[i - 1] === ''))
-    .join('\n')
+    .filter(Boolean)
+    .join('\n\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
 
   return { subject: opts.subject, html, text };
