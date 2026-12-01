@@ -278,7 +278,7 @@ export default function ShopLanding({
     { big: APP_PROOF.storeRating, small: 'note de l’app sur l’App Store et Google Play' },
     { big: APP_PROOF.activeUsers, small: 'grimpeurs actifs sur l’app' },
     { big: APP_PROOF.sessions, small: 'séances déjà enregistrées' },
-    { big: 'FFME NA', small: 'Équipementier officiel' },
+    { big: 'FFME NA', small: 'Partenaire officiel' },
   ]
 
   return (

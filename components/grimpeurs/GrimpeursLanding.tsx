@@ -13,8 +13,8 @@ import StoreReviews from '@/components/StoreReviews'
 /**
  * Landing /nos-grimpeurs — la surface de confiance.
  * Blocs : data de validation · athlètes & validateurs (SANS noms pour le moment,
- * rôles uniquement — décision Julien 17/07) · partenariat FFME NA (Équipementier
- * Officiel) · personas grimpeurs/grimpeuses · presse · témoignages · liste d'attente.
+ * rôles uniquement — décision Julien 17/07) · partenariat FFME NA (Partenaire
+ * officiel, PAS équipementier) · personas grimpeurs/grimpeuses · presse · témoignages · liste d'attente.
  */
 
 const VALIDATEURS = [
@@ -170,13 +170,13 @@ export default function GrimpeursLanding() {
                 </div>
                 <div className="text-center md:text-left">
                   <p className="text-sm font-bold uppercase tracking-[0.16em] mb-3" style={{ fontFamily: 'var(--font-syne)', color: 'var(--color-secondary-orange)' }}>
-                    Équipementier Officiel
+                    Partenaire officiel
                   </p>
                   <h2 className="text-2xl md:text-4xl mb-4" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-primary-beige)', lineHeight: '1.15' }}>
-                    Partenaire de la Ligue Nouvelle-Aquitaine FFME.
+                    Ligue Nouvelle-Aquitaine FFME.
                   </h2>
                   <p className="text-lg leading-relaxed" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-beige)', opacity: 0.9, lineHeight: '1.6' }}>
-                    We Are Climbers est <strong>Équipementier Officiel de la Ligue Nouvelle-Aquitaine de la FFME</strong>. Des grimpeuses et des coachs fédéraux utilisent WAC sur le terrain — et leurs retours façonnent directement le produit.
+                    We Are Climbers est <strong>partenaire officiel de la Ligue Nouvelle-Aquitaine de la FFME</strong>. Des grimpeuses et des coachs fédéraux utilisent WAC sur le terrain — et leurs retours façonnent directement le produit.
                   </p>
                 </div>
               </div>

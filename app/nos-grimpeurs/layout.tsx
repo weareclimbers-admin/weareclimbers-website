@@ -2,10 +2,10 @@ import { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: "Nos Grimpeurs — Athlètes, coachs et communauté | We Are Climbers",
-  description: "Champion de France, athlètes de haut niveau, coachs fédéraux : celles et ceux qui valident WAC sur le terrain. Équipementier Officiel de la Ligue Nouvelle-Aquitaine FFME.",
+  description: "Champion de France, athlètes de haut niveau, coachs fédéraux : celles et ceux qui valident WAC sur le terrain. Partenaire officiel de la Ligue Nouvelle-Aquitaine FFME.",
   openGraph: {
     title: "Nos Grimpeurs — Athlètes, coachs et communauté",
-    description: "Champion de France, athlètes de haut niveau, coachs fédéraux : celles et ceux qui valident WAC sur le terrain. Équipementier Officiel de la Ligue Nouvelle-Aquitaine FFME.",
+    description: "Champion de France, athlètes de haut niveau, coachs fédéraux : celles et ceux qui valident WAC sur le terrain. Partenaire officiel de la Ligue Nouvelle-Aquitaine FFME.",
     url: "https://www.weareclimbers.fr/nos-grimpeurs",
   },
 }
