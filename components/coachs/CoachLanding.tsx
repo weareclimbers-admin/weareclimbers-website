@@ -295,17 +295,20 @@ export default function CoachLanding() {
       {/* ───────────── TON RESSENTI A DE LA VALEUR ───────────── */}
       <section id="produit" className="py-20 md:py-28" style={{ backgroundColor: 'var(--color-secondary-beige-light)' }}>
         <div className="container-custom">
-          <div className="max-w-3xl mx-auto text-center">
-            <Reveal>
-              <h2 className="text-3xl md:text-5xl mb-6" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-primary-green)', lineHeight: '1.15' }}>
-                Ton ressenti a de la valeur. Donne-lui des repères.
-              </h2>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <p className="text-lg md:text-xl leading-relaxed" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-green)' }}>
-                Tu connais tes grimpeurs mieux que personne. Mais entre deux séances, tu ne vois ni leurs nuits, ni leur récupération, ni la charge qu’ils accumulent ailleurs. WAC t’apporte ces repères, pour que tes décisions reposent sur ton expérience et sur leurs données.
-              </p>
-            </Reveal>
+          {/* Texte aligné à gauche sur le bord des grilles (max-w-6xl), comme le reste de la page */}
+          <div className="max-w-6xl mx-auto">
+            <div className="max-w-3xl">
+              <Reveal>
+                <h2 className="text-3xl md:text-5xl mb-6" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-primary-green)', lineHeight: '1.15' }}>
+                  Ton ressenti a de la valeur. Donne-lui des repères.
+                </h2>
+              </Reveal>
+              <Reveal delay={0.1}>
+                <p className="text-lg md:text-xl leading-relaxed" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-green)' }}>
+                  Tu connais tes grimpeurs mieux que personne. Mais entre deux séances, tu ne vois ni leurs nuits, ni leur récupération, ni la charge qu’ils accumulent ailleurs. WAC t’apporte ces repères, pour que tes décisions reposent sur ton expérience et sur leurs données.
+                </p>
+              </Reveal>
+            </div>
           </div>
         </div>
       </section>
@@ -313,16 +316,18 @@ export default function CoachLanding() {
       {/* ───────────── PARCOURS DU COACH (démos vidéo en grand, capture côte à côte) ───────────── */}
       <section className="py-20 md:py-28">
         <div className="container-custom">
-          <Reveal>
-            <h2 className="text-3xl md:text-5xl text-center mb-6" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-primary-green)' }}>
-              Pour piloter, pas deviner.
-            </h2>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <p className="text-lg md:text-xl text-center mb-20 max-w-2xl mx-auto" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-green)', opacity: 0.85, lineHeight: '1.6' }}>
-              Voir la forme de tes grimpeurs, c'est le point de départ. Voici ce que tu en fais.
-            </p>
-          </Reveal>
+          <div className="max-w-6xl mx-auto">
+            <Reveal>
+              <h2 className="text-3xl md:text-5xl mb-6" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-primary-green)' }}>
+                Pour piloter, pas deviner.
+              </h2>
+            </Reveal>
+            <Reveal delay={0.05}>
+              <p className="text-lg md:text-xl mb-20 max-w-2xl" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-green)', opacity: 0.85, lineHeight: '1.6' }}>
+                Voir la forme de tes grimpeurs, c'est le point de départ. Voici ce que tu en fais.
+              </p>
+            </Reveal>
+          </div>
 
           <div className="max-w-6xl mx-auto space-y-20 md:space-y-28">
             {FEATURES.map((f, i) => {
@@ -396,19 +401,20 @@ export default function CoachLanding() {
       {/* ───────────── PREUVE / RÉASSURANCE ───────────── */}
       <section className="py-16 md:py-24" style={{ backgroundColor: 'var(--color-secondary-beige-light)' }}>
         <div className="container-custom">
+          <div className="max-w-6xl mx-auto">
           <Reveal>
-            <p className="text-center text-sm uppercase tracking-[0.22em] font-bold mb-4" style={{ fontFamily: 'var(--font-syne)', color: 'var(--color-secondary-orange)' }}>
+            <p className="text-sm uppercase tracking-[0.22em] font-bold mb-4" style={{ fontFamily: 'var(--font-syne)', color: 'var(--color-secondary-orange)' }}>
               Ils nous font déjà confiance
             </p>
           </Reveal>
           <Reveal delay={0.03}>
-            <p className="text-center text-lg md:text-xl mb-12" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, color: 'var(--color-primary-green)', lineHeight: '1.3' }}>
+            <p className="text-lg md:text-xl mb-12" style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, color: 'var(--color-primary-green)', lineHeight: '1.3' }}>
               Partenaire officiel de la Ligue Nouvelle-Aquitaine FFME
             </p>
           </Reveal>
 
           <Reveal delay={0.05}>
-            <div className="flex flex-wrap items-center justify-center gap-10 md:gap-20 mb-12">
+            <div className="flex flex-wrap items-center justify-start gap-10 md:gap-20 mb-12">
               {[
                 { src: '/liguenaffme.png', alt: 'Ligue Nouvelle-Aquitaine FFME' },
                 { src: '/logo-esm.jpg', alt: 'Entente Sportive de Massy' },
@@ -419,7 +425,7 @@ export default function CoachLanding() {
                     alt={logo.alt}
                     fill
                     sizes="(min-width: 768px) 176px, 144px"
-                    className="object-contain"
+                    className="object-contain object-left"
                     style={{ mixBlendMode: 'multiply' }}
                   />
                 </div>
@@ -428,10 +434,11 @@ export default function CoachLanding() {
           </Reveal>
 
           <Reveal delay={0.1}>
-            <p className="max-w-3xl mx-auto text-center text-lg md:text-xl leading-relaxed" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-green)' }}>
+            <p className="max-w-3xl text-lg md:text-xl leading-relaxed" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-green)' }}>
               Développé main dans la main avec la <strong>Ligue Nouvelle-Aquitaine de la FFME</strong>. Et déjà, un club de référence nous fait confiance&nbsp;: l’<strong>ES Massy</strong>.
             </p>
           </Reveal>
+          </div>
         </div>
       </section>
 

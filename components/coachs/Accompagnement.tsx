@@ -46,7 +46,7 @@ export function Etapes() {
   return (
     <section aria-labelledby="etapes-titre" className="py-20 md:py-28">
       <div className="container-custom">
-        <div className="max-w-3xl mx-auto text-center mb-12 md:mb-16">
+        <div className="max-w-6xl mx-auto mb-12 md:mb-16">
           <Reveal>
             <p className={SURTITRE_CLASS} style={SURTITRE_STYLE}>
               {etapes.surtitre}
@@ -58,7 +58,7 @@ export function Etapes() {
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
-            <p className="text-lg md:text-xl" style={TEXTE_STYLE}>
+            <p className="text-lg md:text-xl max-w-3xl" style={TEXTE_STYLE}>
               {etapes.intro}
             </p>
           </Reveal>
@@ -126,7 +126,7 @@ export function Livrables() {
     <section aria-labelledby="livrables-titre" className="pb-20 md:pb-28">
       <div className="container-custom">
         <Reveal>
-          <h2 id="livrables-titre" className="text-3xl md:text-5xl text-center mb-12 md:mb-16" style={H2_STYLE}>
+          <h2 id="livrables-titre" className="text-3xl md:text-5xl mb-12 md:mb-16 max-w-6xl mx-auto" style={H2_STYLE}>
             {livrables.titre}
           </h2>
         </Reveal>
@@ -260,11 +260,12 @@ export function AppelFinal() {
       style={{ backgroundColor: 'var(--color-primary-green)' }}
     >
       <TopoLines opacity={0.1} />
-      <div className="container-custom relative z-10 text-center">
+      <div className="container-custom relative z-10">
+        <div className="max-w-6xl mx-auto">
         <Reveal>
           <h2
             id="diagnostic-titre"
-            className="text-3xl md:text-5xl mb-5 max-w-4xl mx-auto"
+            className="text-3xl md:text-5xl mb-5 max-w-4xl"
             style={{ ...H2_STYLE, color: 'var(--color-primary-beige)' }}
           >
             {appelFinal.titre}
@@ -292,10 +293,11 @@ export function AppelFinal() {
 
         {/* Repli : formulaire court (e-mail) vers la liste Brevo des prospects coachs */}
         <Reveal delay={0.2}>
-          <div className="mt-16 md:mt-20 pt-12 md:pt-14 max-w-2xl mx-auto" style={{ borderTop: '1px solid color-mix(in srgb, var(--color-primary-beige) 25%, transparent)' }}>
+          <div className="mt-16 md:mt-20 pt-12 md:pt-14 max-w-2xl" style={{ borderTop: '1px solid color-mix(in srgb, var(--color-primary-beige) 25%, transparent)' }}>
             <CoachLeadForm />
           </div>
         </Reveal>
+        </div>
       </div>
     </section>
   )
