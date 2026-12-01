@@ -77,7 +77,10 @@ export function buildCoachLeadAckEmail(d: CoachLeadAckData): RenderedEmail {
 
 export interface ContactInternalData {
   name: string
+  /** Adresse saisie, telle quelle (affichée échappée). */
   email: string
+  /** Même adresse si elle est valide (isValidEmail) : lien « Répondre ». Sinon null. */
+  replyEmail: string | null
   subjectLabel: string
   message: string
 }
@@ -104,7 +107,7 @@ export function buildContactInternalEmail(d: ContactInternalData): RenderedEmail
       ]),
       heading('Message'),
       ...lines,
-      link(`Répondre à ${d.email}`, `mailto:${d.email}`),
+      ...(d.replyEmail ? [link(`Répondre à ${d.replyEmail}`, `mailto:${d.replyEmail}`)] : []),
     ],
   })
 }

@@ -298,10 +298,12 @@ async function handleRefund(event: Stripe.Event) {
   const session = await findSessionByPaymentIntent(paymentIntentId)
   if ((charge.metadata?.flow || session?.metadata?.flow) !== PREORDER_FLOW) return
 
-  const token = `refund:${charge.amount_refunded}`
-  const already = await readNotified(paymentIntentId)
-  if (already?.includes(token)) {
-    console.log('stripe-webhook: remboursement déjà notifié', paymentIntentId, token)
+  // Un jeton par destinataire, indexé sur le cumul remboursé (unique par remboursement).
+  const clientToken = `refund_${charge.amount_refunded}`
+  const internalToken = `refund_${charge.amount_refunded}_int`
+  const already = await readNotified(paymentIntentId) // null : illisible, on envoie quand même
+  if (already?.includes(clientToken) && already.includes(internalToken)) {
+    console.log('stripe-webhook: remboursement déjà notifié', paymentIntentId, charge.amount_refunded)
     return
   }
 
@@ -322,8 +324,8 @@ async function handleRefund(event: Stripe.Event) {
     totalRefunded: formatEur(charge.amount_refunded),
   }
 
-  let customerNotified = false
-  if (customerEmail) {
+  const sent: string[] = []
+  if (customerEmail && !already?.includes(clientToken)) {
     const result = await sendEmail({
       tag: 'stripe-webhook/remboursement',
       to: customerEmail,
@@ -331,25 +333,28 @@ async function handleRefund(event: Stripe.Event) {
       replyTo: WAC_CONTACT_EMAIL,
       idempotencyKey: `refund/${charge.id}/${charge.amount_refunded}`,
     })
-    customerNotified = result.ok
+    if (result.ok) sent.push(clientToken)
   }
 
-  const internal = await sendEmail({
-    tag: 'stripe-webhook/remboursement-interne',
-    to: shopNotifyTo(),
-    email: buildRefundInternalEmail({
-      customerName: name,
-      customerEmail,
-      customerNotified,
-      paymentUrl: dashboardPaymentUrl(paymentIntentId),
-      ...amounts,
-    }),
-    replyTo: customerEmail,
-    fromName: 'Boutique WAC',
-    idempotencyKey: `refund-internal/${charge.id}/${charge.amount_refunded}`,
-  })
+  if (!already?.includes(internalToken)) {
+    const internal = await sendEmail({
+      tag: 'stripe-webhook/remboursement-interne',
+      to: shopNotifyTo(),
+      email: buildRefundInternalEmail({
+        customerName: name,
+        customerEmail,
+        customerNotified: sent.includes(clientToken) || Boolean(already?.includes(clientToken)),
+        paymentUrl: dashboardPaymentUrl(paymentIntentId),
+        ...amounts,
+      }),
+      replyTo: customerEmail,
+      fromName: 'Boutique WAC',
+      idempotencyKey: `refund-internal/${charge.id}/${charge.amount_refunded}`,
+    })
+    if (internal.ok) sent.push(internalToken)
+  }
 
-  if (customerNotified || internal.ok) await markNotified(paymentIntentId, token)
+  await markNotified(paymentIntentId, sent)
 }
 
 /**

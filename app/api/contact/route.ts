@@ -59,9 +59,15 @@ export async function POST(request: NextRequest) {
     const sent = await sendEmail({
       tag: 'contact/interne',
       to: process.env.CONTACT_NOTIFY_TO || process.env.SMTP_TO || WAC_CONTACT_EMAIL,
-      email: buildContactInternalEmail({ name, email, subjectLabel, message }),
-      replyTo: email, // Répondre = écrire directement au visiteur
-      fromName: `${name} (via We Are Climbers)`,
+      email: buildContactInternalEmail({
+        name,
+        email,
+        replyEmail: isValidEmail(email) ? email : null,
+        subjectLabel,
+        message,
+      }),
+      replyTo: email, // Répondre = écrire directement au visiteur (ignoré si l'adresse est invalide)
+      fromName: `${name.slice(0, 40)} (via We Are Climbers)`,
     })
 
     if (!sent.ok) {

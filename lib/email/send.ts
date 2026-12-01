@@ -15,7 +15,7 @@ import type { RenderedEmail } from './wacEmail'
  * webhooks jamais : la commande est déjà payée, le colis déjà en route).
  */
 
-export const DEFAULT_EMAIL_FROM = 'We Are Climbers <contact@weareclimbers.fr>'
+const DEFAULT_EMAIL_FROM = 'We Are Climbers <contact@weareclimbers.fr>'
 
 let client: Resend | null = null
 
@@ -31,12 +31,15 @@ export function isEmailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY)
 }
 
-/** Contrôle simple d'adresse e-mail (une seule adresse, avec domaine et extension). */
+/**
+ * Contrôle strict d'adresse e-mail : une seule adresse, caractères courants
+ * seulement (rien qui puisse détourner un lien mailto: ou un en-tête).
+ */
 export function isValidEmail(value: unknown): value is string {
   return (
     typeof value === 'string' &&
     value.length <= 254 &&
-    /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]{2,}$/.test(value)
+    /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(value)
   )
 }
 
@@ -86,6 +89,9 @@ export type SendEmailResult =
   | { ok: true; id: string | null }
   | { ok: false; reason: 'not_configured' | 'no_recipient' | 'failed' }
 
+/** Attente avant chaque nouvel essai (+ 0 à 400 ms d'aléa pour étaler une rafale). */
+const RETRY_DELAYS_MS = [800, 2000]
+
 export async function sendEmail(opts: SendEmailOptions): Promise<SendEmailResult> {
   const resend = getClient()
   if (!resend) {
@@ -108,25 +114,44 @@ export async function sendEmail(opts: SendEmailOptions): Promise<SendEmailResult
     else console.warn(`${opts.tag}: adresse de réponse invalide ignorée`)
   }
 
-  try {
-    const { data, error } = await resend.emails.send(
-      {
-        from: buildFrom(opts.fromName),
-        to,
-        subject: opts.email.subject.replace(/[\r\n]+/g, ' ').trim(),
-        html: opts.email.html,
-        text: opts.email.text,
-        ...(replyTo ? { replyTo } : {}),
-      },
-      opts.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : undefined,
-    )
-    if (error) {
-      console.error(`${opts.tag}: Resend a refusé l'e-mail`, error.name, error.message)
+  const payload = {
+    from: buildFrom(opts.fromName),
+    to,
+    subject: opts.email.subject.replace(/[\r\n]+/g, ' ').trim(),
+    html: opts.email.html,
+    text: opts.email.text,
+    ...(replyTo ? { replyTo } : {}),
+  }
+  const requestOptions = opts.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : undefined
+
+  // Les webhooks ont déjà répondu 200 : personne ne rejouera un envoi raté. On
+  // réessaie donc ici. 429 : jamais traité côté Resend, toujours sûr. 5xx et
+  // erreur réseau : seulement avec une clé d'idempotence (sinon risque de doublon).
+  for (let attempt = 0; ; attempt++) {
+    let failure: { name: string; message: string }
+    try {
+      const { data, error } = await resend.emails.send(payload, requestOptions)
+      if (!error) return { ok: true, id: data?.id ?? null }
+      failure = error
+    } catch (err) {
+      failure = { name: 'application_error', message: err instanceof Error ? err.message : String(err) }
+    }
+
+    // Même clé déjà utilisée (envoi rejoué avec un contenu un peu différent, ou en
+    // cours ailleurs) : l'e-mail est déjà parti ou part, ce n'est pas un échec.
+    if (failure.name === 'invalid_idempotent_request' || failure.name === 'concurrent_idempotent_requests') {
+      console.log(`${opts.tag}: déjà envoyé (clé d'idempotence), pas de second envoi`)
+      return { ok: true, id: null }
+    }
+
+    const retryable =
+      failure.name === 'rate_limit_exceeded' ||
+      (Boolean(opts.idempotencyKey) &&
+        (failure.name === 'internal_server_error' || failure.name === 'application_error'))
+    if (!retryable || attempt >= RETRY_DELAYS_MS.length) {
+      console.error(`${opts.tag}: Resend a refusé l'e-mail`, failure.name, failure.message)
       return { ok: false, reason: 'failed' }
     }
-    return { ok: true, id: data?.id ?? null }
-  } catch (err) {
-    console.error(`${opts.tag}: échec d'envoi`, err)
-    return { ok: false, reason: 'failed' }
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt] + Math.random() * 400))
   }
 }

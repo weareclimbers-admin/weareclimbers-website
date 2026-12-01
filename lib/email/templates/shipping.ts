@@ -80,15 +80,23 @@ export function buildDeliveredEmail(d: ShippingNoticeData): RenderedEmail {
   })
 }
 
-/** REACHED_DELIVERY_PICKUP_POINT : disponible au point relais. */
+/**
+ * REACHED_DELIVERY_PICKUP_POINT : disponible en point de retrait. Soit le point
+ * relais choisi à la commande, soit (livraison à domicile manquée) un point
+ * choisi par le transporteur : l'adresse exacte est alors sur la page de suivi.
+ */
 export function buildPickupPointEmail(d: ShippingNoticeData): RenderedEmail {
   return shippingEmail({
-    subject: 'Ton colis We Are Climbers t’attend en point relais',
-    preheader: 'Ton bracelet est arrivé à ton point relais, tu peux passer le chercher.',
+    subject: 'Ton colis We Are Climbers t’attend en point de retrait',
+    preheader: 'Ton bracelet t’attend, tu peux passer le chercher.',
     title: 'Ton colis t’attend',
     blocks: [
       greeting(d.firstName),
-      paragraph('Ton bracelet est arrivé à ton point relais : tu peux passer le récupérer.'),
+      paragraph(
+        d.relay
+          ? 'Ton bracelet est arrivé au point relais que tu as choisi : tu peux passer le récupérer.'
+          : 'Ton bracelet t’attend dans un point de retrait. Son adresse est indiquée sur la page de suivi.',
+      ),
       ...trackingFacts(d, true),
       paragraph(
         'Pense à prendre une pièce d’identité, et le code de retrait si le transporteur t’en a envoyé un. Le point relais ne garde les colis que quelques jours : passe dès que tu peux.',

@@ -34,16 +34,34 @@ import {
  * Statuts de suivi qui déclenchent un e-mail : au client (jalons utiles) et/ou en
  * interne (colis retourné, incident). ANNOUNCED, IN_TRANSIT et OUT_FOR_DELIVERY
  * ne déclenchent rien.
+ *
+ * `code` : jeton court mémorisé sur le PaymentIntent (lib/email/notified.ts).
+ * `rank` : avancement du colis. Un e-mail client n'est pas envoyé si un statut
+ * plus avancé a déjà été notifié (event Boxtal arrivé en retard : pas de « en
+ * route » après « livré », pas de « livré » après « retourné »).
  */
 const TRACKING_PLAN: Partial<
-  Record<BoxtalTrackingStatus, { client?: (d: ShippingNoticeData) => RenderedEmail; internal?: boolean }>
+  Record<
+    BoxtalTrackingStatus,
+    { code: string; rank: number; client?: (d: ShippingNoticeData) => RenderedEmail; internal?: boolean }
+  >
 > = {
-  SHIPPED: { client: buildShippedEmail },
-  REACHED_DELIVERY_PICKUP_POINT: { client: buildPickupPointEmail },
-  FAILED_ATTEMPT: { client: buildFailedAttemptEmail },
-  DELIVERED: { client: buildDeliveredEmail },
-  RETURNED: { client: buildReturnedEmail, internal: true },
-  EXCEPTION: { internal: true },
+  SHIPPED: { code: 'shipped', rank: 1, client: buildShippedEmail },
+  REACHED_DELIVERY_PICKUP_POINT: { code: 'pickup', rank: 2, client: buildPickupPointEmail },
+  FAILED_ATTEMPT: { code: 'failed_attempt', rank: 2, client: buildFailedAttemptEmail },
+  DELIVERED: { code: 'delivered', rank: 3, client: buildDeliveredEmail },
+  RETURNED: { code: 'returned', rank: 4, client: buildReturnedEmail, internal: true },
+  EXCEPTION: { code: 'exception', rank: 0, internal: true },
+}
+
+/** Avancement le plus haut déjà notifié au client (0 si aucun). */
+function notifiedRank(tokens: string[]): number {
+  return Math.max(
+    0,
+    ...Object.values(TRACKING_PLAN)
+      .filter((p) => p?.client && tokens.includes(`track_${p.code}`))
+      .map((p) => p?.rank ?? 0),
+  )
 }
 
 interface BoxtalTrackingEvent {
@@ -72,7 +90,10 @@ async function findCustomer(paymentIntentId: string): Promise<OrderCustomer | nu
     const sessions = await getStripe().checkout.sessions.list({ payment_intent: paymentIntentId, limit: 1 })
     const session: Stripe.Checkout.Session | undefined = sessions.data[0]
     const email = session?.customer_details?.email
-    if (!email) return null
+    if (!email) {
+      console.error('boxtal-webhook: commande ou e-mail client introuvable pour', paymentIntentId)
+      return null
+    }
     const m = session.metadata
     const place = `${m?.relay_zip ?? ''} ${m?.relay_city ?? ''}`.trim()
     return {
@@ -100,19 +121,26 @@ async function notifyTracking(event: BoxtalTrackingEvent) {
     return
   }
 
-  const token = `track:${status}`
-  const already = await readNotified(paymentIntentId)
-  if (already?.includes(token)) {
-    console.log('boxtal-webhook: statut déjà notifié', paymentIntentId, status)
+  // Un jeton par destinataire : une alerte interne ratée n'est pas masquée par
+  // l'e-mail client parti (et inversement).
+  const clientToken = `track_${plan.code}`
+  const internalToken = `track_${plan.code}_int`
+  const already = await readNotified(paymentIntentId) // null : illisible, on envoie quand même
+
+  const lateEvent = Boolean(already && notifiedRank(already) > plan.rank)
+  const wantClient = Boolean(plan.client) && !already?.includes(clientToken) && !lateEvent
+  const wantInternal = Boolean(plan.internal) && !already?.includes(internalToken)
+  if (!wantClient && !wantInternal) {
+    console.log('boxtal-webhook: statut déjà notifié ou dépassé', paymentIntentId, status)
     return
   }
 
   const customer = await findCustomer(paymentIntentId)
   const trackingNumber = tracking?.trackingNumber || null
   const trackingUrl = tracking?.packageTrackingUrl || null
+  const sent: string[] = []
 
-  let customerNotified = false
-  if (plan.client && customer) {
+  if (wantClient && plan.client && customer) {
     const result = await sendEmail({
       tag: `boxtal-webhook/${status}`,
       to: customer.email,
@@ -125,11 +153,10 @@ async function notifyTracking(event: BoxtalTrackingEvent) {
       replyTo: WAC_CONTACT_EMAIL,
       idempotencyKey: `tracking/${paymentIntentId}/${status}/client`,
     })
-    customerNotified = result.ok
+    if (result.ok) sent.push(clientToken)
   }
 
-  let internalNotified = false
-  if (plan.internal && (status === 'RETURNED' || status === 'EXCEPTION')) {
+  if (wantInternal && (status === 'RETURNED' || status === 'EXCEPTION')) {
     const result = await sendEmail({
       tag: `boxtal-webhook/${status}-interne`,
       to: process.env.PREORDER_NOTIFY_TO || 'julien@weareclimbers.fr',
@@ -141,17 +168,17 @@ async function notifyTracking(event: BoxtalTrackingEvent) {
         trackingUrl,
         carrierMessage: tracking?.message || null,
         shippingOrderId: event.shippingOrderId || null,
-        customerNotified,
+        customerNotified: sent.includes(clientToken) || Boolean(already?.includes(clientToken)),
         paymentUrl: `https://dashboard.stripe.com/payments/${paymentIntentId}`,
       }),
       replyTo: customer?.email,
       fromName: 'Suivi Boxtal WAC',
       idempotencyKey: `tracking/${paymentIntentId}/${status}/interne`,
     })
-    internalNotified = result.ok
+    if (result.ok) sent.push(internalToken)
   }
 
-  if (customerNotified || internalNotified) await markNotified(paymentIntentId, token)
+  await markNotified(paymentIntentId, sent)
 }
 
 export async function POST(request: NextRequest) {

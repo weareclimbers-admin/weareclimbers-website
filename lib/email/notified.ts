@@ -1,4 +1,3 @@
-import type Stripe from 'stripe'
 import { getStripe } from '@/lib/stripe'
 
 /**
@@ -6,7 +5,12 @@ import { getStripe } from '@/lib/stripe'
  * PaymentIntent Stripe (le site n'a pas de base pour les commandes ; le webhook
  * Boxtal retrouve la commande par ce PaymentIntent, son shipmentExternalId).
  *
- * Clé `wac_emails` : jetons séparés par des virgules, ex. « track:SHIPPED,refund:17900 ».
+ * Une clé par e-mail envoyé : `wac_mail_<jeton>` = date d'envoi (AAAA-MM-JJ),
+ * ex. `wac_mail_track_shipped`, `wac_mail_refund_17900_int`. Stripe FUSIONNE les
+ * clés à la mise à jour : pas de relecture-réécriture, donc ni deux événements
+ * simultanés ni un script qui réécrit une ancienne copie de la metadata
+ * (scripts/create-boxtal-shipments.mjs) ne peuvent effacer un jeton.
+ * Limites Stripe : 50 clés, 40 caractères par clé.
  *
  * Au mieux, sans bloquer : si Stripe ne répond pas, ou si la clé restreinte du
  * site n'a pas le droit PaymentIntents (lecture/écriture), l'e-mail part quand même
@@ -14,42 +18,34 @@ import { getStripe } from '@/lib/stripe'
  * les 24 h) sont aussi couverts par la clé d'idempotence Resend.
  */
 
-export const NOTIFIED_METADATA_KEY = 'wac_emails'
+const KEY_PREFIX = 'wac_mail_'
 
-/** Stripe limite une valeur de metadata à 500 caractères. */
-const MAX_VALUE_LENGTH = 500
-
-export function notifiedTokens(metadata?: Stripe.Metadata | null): string[] {
-  return (metadata?.[NOTIFIED_METADATA_KEY] ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
+function metadataKey(token: string): string {
+  return `${KEY_PREFIX}${token}`.slice(0, 40)
 }
 
 /** Jetons déjà notifiés pour ce PaymentIntent ; null si illisibles (on enverra quand même). */
 export async function readNotified(paymentIntentId: string): Promise<string[] | null> {
   try {
     const pi = await getStripe().paymentIntents.retrieve(paymentIntentId)
-    return notifiedTokens(pi.metadata)
+    return Object.keys(pi.metadata ?? {})
+      .filter((k) => k.startsWith(KEY_PREFIX))
+      .map((k) => k.slice(KEY_PREFIX.length))
   } catch (err) {
     console.error('notified: lecture du PaymentIntent impossible, pas de dédoublonnage', err)
     return null
   }
 }
 
-/** Ajoute un jeton à la mémoire du PaymentIntent (relu juste avant, pour ne rien écraser). */
-export async function markNotified(paymentIntentId: string, token: string): Promise<void> {
+/** Mémorise des jetons sur le PaymentIntent (une seule écriture, ne lève jamais). */
+export async function markNotified(paymentIntentId: string, tokens: string[]): Promise<void> {
+  if (!tokens.length) return
+  const today = new Date().toISOString().slice(0, 10)
   try {
-    const stripe = getStripe()
-    const pi = await stripe.paymentIntents.retrieve(paymentIntentId)
-    const tokens = notifiedTokens(pi.metadata)
-    if (tokens.includes(token)) return
-    tokens.push(token)
-    while (tokens.join(',').length > MAX_VALUE_LENGTH && tokens.length > 1) tokens.shift()
-    await stripe.paymentIntents.update(paymentIntentId, {
-      metadata: { [NOTIFIED_METADATA_KEY]: tokens.join(',') },
+    await getStripe().paymentIntents.update(paymentIntentId, {
+      metadata: Object.fromEntries(tokens.map((t) => [metadataKey(t), today])),
     })
   } catch (err) {
-    console.error(`notified: impossible de mémoriser « ${token} » sur le PaymentIntent`, err)
+    console.error(`notified: impossible de mémoriser ${tokens.join(', ')} sur le PaymentIntent`, err)
   }
 }

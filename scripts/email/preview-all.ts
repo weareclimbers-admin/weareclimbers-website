@@ -194,6 +194,12 @@ const previews: Preview[] = [
     email: buildPickupPointEmail(TRACKING),
   },
   {
+    file: 'colis-point-retrait-domicile',
+    group: 'Colis (Boxtal)',
+    trigger: 'Variante : commande à domicile, colis déposé en point de retrait par le transporteur',
+    email: buildPickupPointEmail({ ...TRACKING, relay: null }),
+  },
+  {
     file: 'colis-livraison-manquee',
     group: 'Colis (Boxtal)',
     trigger: 'TRACKING_CHANGED → FAILED_ATTEMPT, client',
@@ -268,6 +274,7 @@ const previews: Preview[] = [
     email: buildContactInternalEmail({
       name: CUSTOMER,
       email: EMAIL,
+      replyEmail: EMAIL,
       subjectLabel: 'Bracelets connectés',
       message:
         'Bonjour,\n\nEst-ce que le bracelet fonctionne aussi en falaise, loin du téléphone ?\nEt <b>peut-on</b> le porter à la cheville ?\n\nMerci !',
