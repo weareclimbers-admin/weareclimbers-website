@@ -250,9 +250,9 @@ const previews: Preview[] = [
     }),
   },
   {
-    file: 'demo-coach-interne',
+    file: 'coach-demande-interne',
     group: 'Formulaires',
-    trigger: 'POST /api/coach-lead accepté par Brevo, alerte interne (COACH_NOTIFY_TO)',
+    trigger: 'POST /api/coach-lead accepté par Brevo, alerte interne (COACH_NOTIFY_TO), formulaire complet',
     email: buildCoachLeadInternalEmail({
       email: EMAIL,
       name: FIRST,
@@ -262,10 +262,22 @@ const previews: Preview[] = [
     }),
   },
   {
-    file: 'demo-coach-accuse',
+    file: 'coach-demande-accuse',
     group: 'Formulaires',
     trigger: 'Même demande, accusé de réception au prospect',
     email: buildCoachLeadAckEmail({ firstName: FIRST, calendlyUrl: 'https://calendly.com/julien-weareclimbers/45min' }),
+  },
+  {
+    file: 'coach-demande-interne-email-seul',
+    group: 'Formulaires',
+    trigger: 'Formulaire court « Pas disponible maintenant ? » : e-mail seul, alerte interne',
+    email: buildCoachLeadInternalEmail({ email: EMAIL }),
+  },
+  {
+    file: 'coach-demande-accuse-email-seul',
+    group: 'Formulaires',
+    trigger: 'Formulaire court, e-mail seul : accusé sans prénom (« Salut, »)',
+    email: buildCoachLeadAckEmail({ firstName: '', calendlyUrl: 'https://calendly.com/julien-weareclimbers/45min' }),
   },
   {
     file: 'contact-interne',

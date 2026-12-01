@@ -12,15 +12,16 @@ import {
 import { greeting } from './common'
 
 /**
- * E-mails des formulaires du site (démo WAC Coach, contact) : fonctions PURES.
+ * E-mails des formulaires du site (demande WAC Coach, contact) : fonctions PURES.
  *
  * Anti-spam des accusés de réception : ils ne reprennent AUCUN texte libre saisi
  * (ni message, ni sujet, ni structure). Seul le prénom passe, après safeFirstName.
  * Un robot qui utilise le formulaire pour écrire à un tiers n'y glisse donc rien.
  */
 
-// ── Demande de démo WAC Coach ───────────────────────────────────────────────
+// ── Demande WAC Coach (diagnostic gratuit) ──────────────────────────────────
 
+/** Formulaire court possible : souvent sans structure, parfois sans prénom. */
 export interface CoachLeadInternalData {
   email: string
   name?: string
@@ -32,10 +33,10 @@ export interface CoachLeadInternalData {
 export function buildCoachLeadInternalEmail(d: CoachLeadInternalData): RenderedEmail {
   return renderEmail({
     audience: 'interne',
-    subject: `Demande de démo — ${d.name || 'Coach'}${d.structure ? ` (${d.structure})` : ''}`,
+    subject: `Demande coach — ${d.name || d.email}${d.structure ? ` (${d.structure})` : ''}`,
     preheader: [d.profil, d.structure, d.email].filter(Boolean).join(' · '),
     eyebrow: 'WAC Coach',
-    title: 'Demande de démo',
+    title: 'Demande coach',
     blocks: [
       facts([
         { label: 'Prénom', value: d.name || '—' },
@@ -52,22 +53,22 @@ export function buildCoachLeadInternalEmail(d: CoachLeadInternalData): RenderedE
 export interface CoachLeadAckData {
   /** Prénom déjà validé (safeFirstName) ou chaîne vide. */
   firstName: string
-  /** Page de réservation Calendly de la démo. */
+  /** Page de réservation Calendly du diagnostic gratuit (45 min, en visio). */
   calendlyUrl: string
 }
 
 export function buildCoachLeadAckEmail(d: CoachLeadAckData): RenderedEmail {
   return renderEmail({
     audience: 'prospect',
-    subject: 'Ta demande de démo WAC Coach est bien reçue',
-    preheader: 'Je te recontacte sous 48 h. Tu peux déjà choisir ton créneau.',
+    subject: 'Ta demande WAC Coach est bien reçue',
+    preheader: 'Je te recontacte sous 48 h. Tu peux aussi réserver ton diagnostic gratuit.',
     eyebrow: 'WAC Coach',
     title: 'Demande bien reçue',
     blocks: [
       greeting(d.firstName),
-      paragraph('Merci pour ta demande de démo de WAC Coach, je l’ai bien reçue. **Je te recontacte sous 48 h.**'),
-      paragraph('Si tu n’as pas encore choisi ton créneau, tu peux le réserver dès maintenant :'),
-      button('Choisir mon créneau', d.calendlyUrl, 'Démo de 45 minutes.'),
+      paragraph('Merci, j’ai bien reçu ta demande. **Je te recontacte sous 48 h.**'),
+      paragraph('Si tu veux avancer tout de suite, réserve ton diagnostic gratuit de 45 minutes, en visio :'),
+      button('Réserver mon diagnostic', d.calendlyUrl),
       note('Tu as déjà réservé ? Alors c’est tout bon, la confirmation de Calendly suffit.'),
     ],
   })
