@@ -344,13 +344,6 @@ Bilans de fatigue :
 • Ils sont utilisés sous forme pseudonymisée, au sein de WeAreClimbers uniquement, pour étudier les liens entre charge d'entraînement, fatigue et performance et améliorer nos indicateurs
 • Base légale : intérêt légitime ; vous pouvez vous y opposer à tout moment (dpo@weareclimbers.fr)
 
-Nouvelle version de l'analyse du mouvement (en arrière-plan) :
-• Après une séance de bloc avec bracelet, une nouvelle version de notre algorithme analyse aussi les données de l'accéléromètre, sans rien changer à ce que vous voyez
-• Son résultat (essais, mouvements, prises, temps d'effort détectés) est enregistré à part dans votre compte, visible par vous seul, pour comparer les deux versions avant de changer celle qui s'affiche
-• Si vous notez vos essais pendant la séance, ils y sont recopiés pour mesurer la justesse de chaque version par rapport à ce que vous avez réellement grimpé
-• Il est supprimé avec la séance ou avec votre compte
-• Base légale : intérêt légitime
-
 Envoi volontaire de l'accéléromètre brut (facultatif) :
 • Si vous l'activez (Confidentialité > « Améliorer l'analyse du mouvement »), l'app envoie à WeAreClimbers les données brutes de l'accéléromètre de vos séances d'escalade, en Wi-Fi ou en données mobiles
 • Elles servent uniquement à améliorer nos algorithmes, sont liées à votre compte, ne sont jamais montrées à votre coach ni partagées
@@ -472,7 +465,7 @@ Lorsque la fonctionnalité sera activée (post-beta avec approbation IRB) :
 • Vous choisissez précisément les catégories de données partagées via les permissions de l'écran « Mon Coach »
 • Vous pouvez révoquer l'accès à tout moment ; la révocation coupe immédiatement l'accès du coach
 • Ces données restent les vôtres : le coach ne peut ni les revendre ni les réutiliser hors du cadre de votre entraînement
-• Ne sont jamais partagés avec votre coach : vos réponses détaillées au questionnaire du mois des bilans de fatigue, les résultats de la nouvelle version de l'analyse du mouvement et les données brutes de l'accéléromètre
+• Ne sont jamais partagés avec votre coach : vos réponses détaillées au questionnaire du mois des bilans de fatigue et les données brutes de l'accéléromètre
 • Si vous partagez vos séances à venir avec votre coach, il voit aussi votre planning de renfo : les séances que vous programmez vous-même, à venir et déjà passées dans ce programme (date, nom, durée estimée, exercices, faite ou passée), et l'heure de votre rappel. Il ne peut pas le modifier`,
         },
       ],
@@ -634,7 +627,6 @@ Données anonymisées :
 • Sessions d'escalade : Tant que compte actif - Supprimé sous 45j
 • Données Polar (HR/HRV) : Tant que compte actif - Supprimé sous 45j
 • Bilans de fatigue : 36 mois après la période, puis suppression automatique - Supprimé sous 45j
-• Résultats de la nouvelle version de l'analyse du mouvement : Tant que la séance existe - Supprimé avec la séance ou sous 45j
 • Données brutes de l'accéléromètre (envoi volontaire) : 90 jours maximum - Supprimé avec la séance, à votre demande au retrait du consentement, ou sous 45j
 • Échelles de salle proposées : Tant que compte actif - Supprimé sous 45j (les échelles publiées ne portent pas votre identifiant)
 • Photos/vidéos : Tant que compte actif - Supprimé sous 45j
@@ -786,7 +778,7 @@ Transparence :
 • Données agrégées et anonymisées de tous les utilisateurs
 • Tests A/B sur nouvelles fonctionnalités (opt-out possible)
 • Feedback utilisateur sur la pertinence des recommandations
-• Comparaison de deux versions de l'analyse du mouvement sur vos séances et, si vous l'avez activé, données brutes de l'accéléromètre (section 3.3)
+• Si vous l'avez activé, données brutes de l'accéléromètre (section 3.3)
 
 Vos données personnelles identifiables ne sont JAMAIS utilisées pour entraîner des modèles IA externes (ex : OpenAI, Google) sans votre consentement explicite.`,
         },
