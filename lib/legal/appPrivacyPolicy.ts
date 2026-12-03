@@ -5,7 +5,10 @@ import type { LegalDocumentContent } from './types';
  * /politique-app. Copie conforme de `src/constants/legal/privacyPolicy.js` du
  * repo mobile (source de vérité) : ne pas réécrire ici, recopier depuis l'app.
  * Générée le 12/11/2026 depuis le mobile (commit 571eccec) : même contenu, sans la
- * date formatée de l'app (lastUpdate), avec le sous-titre du site.
+ * date formatée de l'app (lastUpdate), avec le sous-titre du site. Corrections du
+ * 03/12/2026 recopiées depuis le mobile (commit f17ecd8e) : §2.2, §3.3, §3.4,
+ * §4.2, §4.6, §9.3 (notifications « Nouveautés et offres », essais notés,
+ * prestataires, adresse coach.weareclimbers.fr).
  *
  * Distincte du document unifié /privacy (lib/legal/privacyPolicy.ts), qui a sa
  * propre numérotation. La 1.2 (version « performance » de l'app) change les §2.2,
@@ -173,6 +176,7 @@ Base légale : Exécution du contrat (fourniture du service) + Consentement pour
 • Salle de la séance : identifiant de la salle dans notre liste, nom et ville de notre liste ou saisis par vous ; pour une salle trouvée via Google Maps, l'identifiant Google du lieu
 • Difficulté de la séance (facultatif) : votre bloc ou votre voie la plus dure et votre projet, dans l'échelle de votre salle ; les échelles de salle que vous définissez ou proposez
 • Questionnaire mensuel de forme (facultatif) : vos réponses à 15 questions sur votre vigueur et votre fatigue
+• Essais notés pendant une séance de bloc (facultatif) : chaque appui « top », « chute » ou « travail », avec son heure
 
 Pourquoi nous les collectons :
 • Suivre votre progression et calculer vos performances
@@ -343,6 +347,7 @@ Bilans de fatigue :
 Nouvelle version de l'analyse du mouvement (en arrière-plan) :
 • Après une séance de bloc avec bracelet, une nouvelle version de notre algorithme analyse aussi les données de l'accéléromètre, sans rien changer à ce que vous voyez
 • Son résultat (essais, mouvements, prises, temps d'effort détectés) est enregistré à part dans votre compte, visible par vous seul, pour comparer les deux versions avant de changer celle qui s'affiche
+• Si vous notez vos essais pendant la séance, ils y sont recopiés pour mesurer la justesse de chaque version par rapport à ce que vous avez réellement grimpé
 • Il est supprimé avec la séance ou avec votre compte
 • Base légale : intérêt légitime
 
@@ -366,14 +371,14 @@ Base légale : Intérêt légitime (amélioration service) + Consentement explic
 • Envoyer des notifications importantes de sécurité
 
 Communications marketing (opt-in) :
-• Newsletters avec conseils d'entraînement
-• Annonces de nouvelles fonctionnalités
-• Invitations à des événements communautaires
-• Offres d'abonnement premium (modèle freemium à venir)
+• Par email : newsletters avec conseils d'entraînement, annonces de nouvelles fonctionnalités, invitations à des événements communautaires, offres d'abonnement
+• Par notification sur votre téléphone (« Nouveautés et offres ») : nouvelles fonctionnalités, offres d'abonnement et événements de la communauté, 2 par mois au plus. Désactivées par défaut et réservées aux utilisateurs majeurs, elles ne sont envoyées qu'après votre accord. Nous enregistrons votre choix et sa date, ainsi que la date à laquelle vous ouvrez l'une de ces notifications, pour mesurer leur intérêt.
 
 Vous pouvez vous désabonner à tout moment via le lien dans chaque email ou dans Paramètres > Notifications.
 
-Base légale : Exécution du contrat (emails essentiels) + Consentement (marketing).`,
+Notifications de l'application : nous enregistrons si les notifications sont autorisées sur votre téléphone et quand nous vous avons proposé de les activer, pour ne pas vous le redemander trop souvent.
+
+Base légale : Exécution du contrat (emails essentiels) + Consentement (marketing) + Intérêt légitime (état des notifications).`,
         },
         {
           id: "3.5",
@@ -419,8 +424,14 @@ Vous contrôlez TOUT : Chaque activité peut être publique, visible par vos abo
 • Google Cloud Storage : Stockage photos/vidéos - Images uploadées - UE
 • Polar Electro : SDK bracelets cardiaques - Aucune (SDK local uniquement) - N/A
 • Expo/EAS : Infrastructure application mobile - Logs techniques - UE/USA
-• Vercel Inc. : Hébergement de la webapp coach (https://app.weareclimbers.fr) - Données partagées avec votre coach si vous l'avez autorisé - région Paris (Europe)
+• Vercel Inc. : Hébergement de la webapp coach (https://coach.weareclimbers.fr) - Données partagées avec votre coach si vous l'avez autorisé - région Paris (Europe)
 • Google Maps Platform (Google Places) : Recherche de la salle la plus proche - Position approximative au moment de la recherche, non conservée par WeAreClimbers - voir les Règles de confidentialité de Google
+• RevenueCat Inc. : Gestion des abonnements achetés dans l'app - Identifiant de compte, achats et statut d'abonnement - États-Unis
+• Resend : Envoi des emails de service (par exemple la demande d'accord parental ou l'invitation d'un coach) - Adresse email et contenu de l'email - envoi depuis l'UE (Irlande), société basée aux États-Unis
+• Brevo : Envoi des emails d'information et des campagnes - Adresse email et, le cas échéant, prénom - France (UE)
+• Google Cloud (Vision et Natural Language) : Modération automatique des photos et des textes publiés - Photos, publications et commentaires - photos traitées dans l'UE, textes sur l'infrastructure de Google Cloud
+
+Paiements : les achats dans l'app sont traités par Apple (App Store) ou Google (Google Play), selon leurs propres politiques de confidentialité. WeAreClimbers ne reçoit jamais vos coordonnées bancaires.
 
 Garanties : Tous nos prestataires sont soumis à des clauses contractuelles strictes de confidentialité et de protection des données conformes au RGPD. Ils ne peuvent utiliser vos données que pour nous fournir les services demandés.`,
         },
@@ -455,7 +466,7 @@ Lorsque la fonctionnalité sera activée (post-beta avec approbation IRB) :
         {
           id: "4.6",
           title: "4.6 Partage avec Votre Coach (Optionnel)",
-          content: `Si vous acceptez l'invitation d'un coach, celui-ci accède à certaines de vos données d'entraînement — et, selon vos réglages, à des données de santé au sens de l'article 9 du RGPD (fréquence cardiaque, récupération) — via une webapp dédiée (https://app.weareclimbers.fr).
+          content: `Si vous acceptez l'invitation d'un coach, celui-ci accède à certaines de vos données d'entraînement — et, selon vos réglages, à des données de santé au sens de l'article 9 du RGPD (fréquence cardiaque, récupération) — via une webapp dédiée (https://coach.weareclimbers.fr).
 
 • Ce partage repose sur votre consentement explicite (article 9.2.a du RGPD)
 • Vous choisissez précisément les catégories de données partagées via les permissions de l'écran « Mon Coach »
@@ -693,9 +704,9 @@ Conformité RGPD : Google Firebase applique les Clauses Contractuelles Types de 
         {
           id: "9.3",
           title: "9.3 Sous-Traitants Hors UE",
-          content: `Certains prestataires techniques peuvent avoir des serveurs aux États-Unis (ex : Expo/EAS). Dans ce cas :
-• Transferts limités à des données techniques non sensibles (logs d'erreurs)
-• Clauses Contractuelles Types en place
+          content: `Certains prestataires techniques ont leur siège ou des serveurs hors de l'UE, principalement aux États-Unis : Expo/EAS (logs techniques), RevenueCat (abonnements), Resend (emails de service) et Google Cloud Natural Language (textes publiés, pour la modération). Dans ce cas :
+• Transferts limités aux données nécessaires à leur service : logs d'erreurs, achats et statut d'abonnement, adresse email et contenu des emails de service, textes publiés
+• Garanties prévues par le RGPD : Clauses Contractuelles Types de la Commission européenne ou certification Data Privacy Framework
 • Pas de transfert de données de santé hors UE`,
         },
       ],
