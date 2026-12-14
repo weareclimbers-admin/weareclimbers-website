@@ -45,38 +45,38 @@ const BLOB = 'https://ujzgtdngjnoysxji.public.blob.vercel-storage.com/academy/tu
 
 /** Une vidéo absente (pas encore publiée) : le bloc garde son visuel de repli. */
 export const COACH_VIDEOS: Partial<Record<CoachVideoId, CoachVideo>> = {
-  // Extrait « suivre son groupe » : du tableau de bord jusqu'à l'onglet Charge de la fiche.
-  // Fin = fin de la phrase « Charge » (2,5 s d'intro + 51,88 s + 3,91 s de voix = 58,3 s),
-  // avant l'étape « Comprendre » (58,67 s) ; la suite du tour doublonne les blocs 02 à 05.
+  // Extrait « suivre son groupe » : du tableau de bord jusqu'à l'onglet Charges de la fiche.
+  // Fin = fin de la phrase « Charges » (2,5 s d'intro + 59,99 s + 3,91 s de voix = 66,4 s),
+  // avant l'étape « Comprendre » (66,78 s) ; la suite du tour doublonne les blocs 02 à 05.
   'tour-rapide': tuto(
     'tour-rapide',
-    `${BLOB}/tour-rapide-d5ded3811ee3.mp4`,
-    107.8,
-    "Démo WAC Coach : le tableau de bord résume la forme du groupe et les élèves à regarder en priorité, puis la fiche d'un élève avec ses signaux, ses nuits et sa charge.",
-    58.6,
+    `${BLOB}/tour-rapide-0498de5fe3b5.mp4`,
+    115.9,
+    "Démo WAC Coach : le tableau de bord résume les nuits du groupe et les élèves à regarder en priorité, puis la fiche d'un élève : l'essentiel, ce qu'il faut surveiller, ses nuits et sa charge.",
+    66.7,
   ),
   programmation: tuto(
     'programmation',
-    `${BLOB}/programmation-773e12846de9.mp4`,
-    84.1,
-    "Démo WAC Coach : le coach programme une séance à une élève depuis le calendrier, puis compare le prévu et le réalisé.",
+    `${BLOB}/programmation-cb60839affa4.mp4`,
+    95.1,
+    "Démo WAC Coach : le coach programme une séance de bloc et de renfo à une élève depuis le calendrier, puis compare le prévu et le réalisé.",
   ),
   scenarios: tuto(
     'scenarios',
-    `${BLOB}/scenarios-9c1be09c4f9e.mp4`,
-    87.4,
+    `${BLOB}/scenarios-c7184c85a0a2.mp4`,
+    87.8,
     "Démo WAC Coach : deux plans de préparation à une compétition comparés, avec la forme projetée le jour J, puis envoyés à l'élève.",
   ),
   'exercices-modeles': tuto(
     'exercices-modeles',
-    `${BLOB}/exercices-modeles-bee498c3dbe6.mp4`,
-    85.7,
+    `${BLOB}/exercices-modeles-1d04bc3d226e.mp4`,
+    92.8,
     "Démo WAC Coach : création d'un exercice personnalisé, puis d'un modèle de séance réutilisable.",
   ),
   'mes-graphiques': tuto(
     'mes-graphiques',
-    `${BLOB}/mes-graphiques-997a44c36d30.mp4`,
-    70.1,
+    `${BLOB}/mes-graphiques-4034e3578cd3.mp4`,
+    71.6,
     "Démo WAC Coach : construction d'un graphique personnalisé, qui s'affiche ensuite sur la fiche d'une élève.",
   ),
 }

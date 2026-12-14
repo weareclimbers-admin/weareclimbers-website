@@ -20,7 +20,7 @@ export const APP_PRIVACY_POLICY_EFFECTIVE_DATE = '2026-12-15';
 export const APP_PRIVACY_POLICY: LegalDocumentContent = {
   title: "Politique de Confidentialité WeAreClimbers",
   subtitle: "Application mobile WeAreClimbers",
-  lastUpdated: "2026-11-09",
+  lastUpdated: "2026-12-15",
   version: "1.2",
   summary: {
     title: "Résumé de la Politique de Confidentialité",
