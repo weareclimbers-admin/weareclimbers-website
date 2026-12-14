@@ -49,7 +49,7 @@ const FEATURES: {
     kicker: 'Optimise tes performances',
     title: 'Grimpe quand toutes les conditions sont réunies.',
     desc: "Note ton niveau max à chaque séance et suis son évolution, salle par salle. L'app retrouve tes conditions de performance : le repos, la nuit et le ressenti avec lesquels tu grimpes le mieux. Chaque matin, « Ta journée » te dit ce que ta forme permet, et l'Analyse approfondie te donne des pistes pour ta prochaine séance. Le tout à partir de tes propres données.",
-    src: ['/videos/app/perf-journee.mp4', '/videos/app/perf-niveau.mp4', '/videos/app/perf-conditions.mp4'],
+    src: ['/videos/app/perf-journee.mp4', '/videos/app/perf-niveau.mp4', '/videos/app/perf-conditions.mp4', '/videos/app/perf-analyse.mp4'],
     placeholder: 'Progression, conditions de performance et Ta journée',
     badge: 'Analyse approfondie et une partie de Ta journée : Premium',
   },
