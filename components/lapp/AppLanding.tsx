@@ -49,6 +49,7 @@ const FEATURES: {
     kicker: 'Optimise tes performances',
     title: 'Grimpe quand toutes les conditions sont réunies.',
     desc: "Note ton niveau max à chaque séance et suis son évolution, salle par salle. L'app retrouve tes conditions de performance : le repos, la nuit et le ressenti avec lesquels tu grimpes le mieux. Chaque matin, « Ta journée » te dit ce que ta forme permet, et l'Analyse approfondie te donne des pistes pour ta prochaine séance. Le tout à partir de tes propres données.",
+    src: ['/videos/app/perf-journee.mp4', '/videos/app/perf-niveau.mp4', '/videos/app/perf-conditions.mp4'],
     placeholder: 'Progression, conditions de performance et Ta journée',
     badge: 'Analyse approfondie et une partie de Ta journée : Premium',
   },
@@ -63,6 +64,7 @@ const FEATURES: {
     kicker: 'Chaque semaine, chaque mois',
     title: 'Ta fatigue, en quatre jauges.',
     desc: 'Chaque semaine, un bilan en quatre jauges. Chaque mois, un bilan plus complet avec un court questionnaire. Tu choisis de les montrer à ton coach : tes réponses détaillées restent privées.',
+    src: '/videos/app/bilan-semaine.mp4',
     placeholder: 'Bilan de fatigue de la semaine',
   },
   {
@@ -76,7 +78,7 @@ const FEATURES: {
     kicker: 'Chaque nuit compte',
     title: 'Ton sommeil et ta récupération, analysés.',
     desc: "Pendant que tu dors, WAC mesure ta récupération : durée et qualité du sommeil, variabilité cardiaque nocturne. Glisse le doigt sur ta nuit pour la parcourir phase par phase. C'est ce qui nourrit ton État de Forme du matin — et ce qui te dit si ton corps a vraiment encaissé la séance d'hier.",
-    src: ['/videos/app/sommeil-1.mp4', '/videos/app/sommeil-2.mp4'],
+    src: '/videos/app/nuit-phases.mp4',
     placeholder: 'Analyse du sommeil et de la récupération',
   },
 ]
