@@ -18,44 +18,52 @@ import { getPrimaryCta } from '@/lib/campaign'
  * les placeholders attendent les visuels de Julien dans /public/images/app/.
  */
 
-/** Les 6 piliers du score État de Forme */
+/** Les 5 piliers du score État de Forme (3.8.0 : « Profil cardiaque » réunit l'ancienne
+ *  récupération cardiaque et le système nerveux) */
 const PILIERS = [
   { t: 'Récupération temporelle', d: 'Le temps écoulé depuis ta dernière séance.' },
-  { t: 'Récupération cardiaque', d: 'Ton HRR60 : la vitesse à laquelle ton cœur redescend après l\'effort.' },
-  { t: 'Charge récente', d: 'Ta charge d\'entraînement calendaire des derniers jours.' },
-  { t: 'Système nerveux', d: 'Ta variabilité cardiaque (HRV), reflet de ta fatigue nerveuse.' },
-  { t: 'Ressenti', d: 'Ton check-in du matin : comment tu te sens vraiment.' },
+  { t: 'Profil cardiaque', d: 'Ta variabilité cardiaque et ta respiration des 7 dernières nuits, ta dernière nuit et ta FC de repos.' },
+  { t: 'Charge récente', d: "Ta charge d'entraînement des derniers jours." },
+  { t: 'Ressenti', d: 'Ton ressenti du matin : comment tu te sens vraiment.' },
   { t: 'Phase du cycle', d: 'Pour les grimpeuses : la phase de ton cycle, si tu la suis.' },
 ]
 
-/** Sections features — captures réelles de l'app (vidéos rognées/compressées, un tableau = lecture en chaîne) */
+/** Sections features — captures réelles de l'app (vidéos rognées/compressées, un tableau = lecture en chaîne).
+ *  `badge` = petite étiquette sous le texte (fonctions réservées à Premium). */
 const FEATURES: {
   kicker: string
   title: string
   desc: string
   src?: string | string[]
   placeholder: string
+  badge?: string
 }[] = [
   {
     kicker: 'Après chaque session',
-    title: 'Ton résumé de séance, en direct.',
-    desc: "Tu poses le téléphone, tu grimpes. L'app détecte automatiquement les voies, les tentatives et les temps de repos. À la fin de la séance : zones d'effort, intensité, récupération — tout est là, sans rien saisir.",
+    title: "Ton résumé de séance : l'essentiel d'abord.",
+    desc: "Tu grimpes avec ton bracelet, l'app enregistre ta séance. À la fin, l'essentiel en premier : tes tops, ton niveau et la charge de la séance, comparée à tes séances du même type. Tu notes ta salle et la difficulté en quelques secondes, avec les couleurs ou les cotations de ta salle. Zones d'effort, récupération et analyse du mouvement complètent le tableau.",
     src: '/videos/app/seance.mp4',
     placeholder: 'Résumé de séance',
   },
   {
-    kicker: 'Tes tableaux de bord',
-    title: 'Performances & Santé. Charges & Mouvements.',
-    desc: "Deux dashboards complémentaires : l'un suit ta forme, ta récupération cardiaque et ta fatigue accumulée ; l'autre décortique tes charges d'entraînement et tes mouvements. Tu vois les tendances que ton ressenti ne capte pas.",
-    src: ['/videos/app/dashboard-1.mp4', '/videos/app/dashboard-2.mp4'],
-    placeholder: 'Dashboards Performances & Santé / Charges & Mouvements',
+    kicker: 'Optimise tes performances',
+    title: 'Grimpe quand toutes les conditions sont réunies.',
+    desc: "Note ton niveau max à chaque séance et suis son évolution, salle par salle. L'app retrouve tes conditions de performance : le repos, la nuit et le ressenti avec lesquels tu grimpes le mieux. Chaque matin, « Ta journée » te dit ce que ta forme permet, et l'Analyse approfondie te donne des pistes pour ta prochaine séance. Le tout à partir de tes propres données.",
+    placeholder: 'Progression, conditions de performance et Ta journée',
+    badge: 'Analyse approfondie et une partie de Ta journée : Premium',
   },
   {
-    kicker: "L'analyse de tes séances",
-    title: 'Des insights, pas des graphiques de plus.',
-    desc: "L'app transforme tes données en analyses et en repères : l'évolution de ta récupération, de ta charge et de ton État de Forme, séance après séance.",
-    src: '/videos/app/ia.mp4',
-    placeholder: 'Analyses de tes séances',
+    kicker: 'Tes tableaux de bord',
+    title: 'Performances. Vitalité.',
+    desc: "Deux tableaux de bord complémentaires : Performances suit tes séances, ta charge et ta progression ; Vitalité suit tes nuits, ta FC de repos, ta variabilité cardiaque et tes bilans de fatigue. Tu vois les tendances que ton ressenti ne capte pas.",
+    src: ['/videos/app/dashboard-1.mp4', '/videos/app/dashboard-2.mp4'],
+    placeholder: 'Tableaux de bord Performances et Vitalité',
+  },
+  {
+    kicker: 'Chaque semaine, chaque mois',
+    title: 'Ta fatigue, en quatre jauges.',
+    desc: 'Chaque semaine, un bilan en quatre jauges. Chaque mois, un bilan plus complet avec un court questionnaire. Tu choisis de les montrer à ton coach : tes réponses détaillées restent privées.',
+    placeholder: 'Bilan de fatigue de la semaine',
   },
   {
     kicker: 'En option, et privé',
@@ -67,7 +75,7 @@ const FEATURES: {
   {
     kicker: 'Chaque nuit compte',
     title: 'Ton sommeil et ta récupération, analysés.',
-    desc: "Pendant que tu dors, WAC mesure ta récupération : durée et qualité du sommeil, variabilité cardiaque nocturne. C'est ce qui nourrit ton État de Forme du matin — et ce qui te dit si ton corps a vraiment encaissé la séance d'hier.",
+    desc: "Pendant que tu dors, WAC mesure ta récupération : durée et qualité du sommeil, variabilité cardiaque nocturne. Glisse le doigt sur ta nuit pour la parcourir phase par phase. C'est ce qui nourrit ton État de Forme du matin — et ce qui te dit si ton corps a vraiment encaissé la séance d'hier.",
     src: ['/videos/app/sommeil-1.mp4', '/videos/app/sommeil-2.mp4'],
     placeholder: 'Analyse du sommeil et de la récupération',
   },
@@ -112,7 +120,7 @@ export default function AppLanding() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 120, damping: 18, delay: 0.25 }}
               >
-                Chaque matin, ton État de Forme résume ce que ton corps a vécu — et te dit si aujourd'hui, c'est grosse séance ou récup. Calculé depuis six signaux que ton ressenti seul ne capte pas.
+                Chaque matin, ton État de Forme résume ce que ton corps a vécu — et te dit si aujourd'hui, c'est grosse séance ou récup. Calculé à partir de cinq piliers, dont des signaux que ton ressenti seul ne capte pas.
               </motion.p>
 
               <motion.div
@@ -189,6 +197,15 @@ export default function AppLanding() {
                   <p className="text-lg leading-relaxed" style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-green)', lineHeight: '1.65' }}>
                     {f.desc}
                   </p>
+                  {f.badge && (
+                    <span
+                      className="inline-flex items-center gap-2 mt-5 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em]"
+                      style={{ fontFamily: 'var(--font-syne)', color: 'var(--color-secondary-orange)', border: '1px solid var(--color-secondary-orange)' }}
+                    >
+                      <span className="w-1.5 h-1.5" style={{ backgroundColor: 'var(--color-secondary-orange)' }} />
+                      {f.badge}
+                    </span>
+                  )}
                 </Reveal>
               </div>
               <div className={i % 2 === 1 ? 'lg:order-1' : ''}>

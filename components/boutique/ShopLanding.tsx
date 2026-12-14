@@ -135,12 +135,11 @@ const INCLUS: { title: string; text: string }[] = [
   { title: 'Ton guide de démarrage', text: 'Connexion à l’app WAC en quelques minutes.' },
 ]
 
-/** Les 6 signaux de l'État de Forme — mêmes intitulés que /l-app. */
+/** Les 5 piliers de l'État de Forme — mêmes intitulés que /l-app. */
 const PILIERS_APP = [
   'Récupération temporelle',
-  'Récupération cardiaque',
+  'Profil cardiaque',
   'Charge récente',
-  'Système nerveux',
   'Ressenti',
   'Phase du cycle',
 ]
@@ -751,7 +750,7 @@ export default function ShopLanding({
               },
               {
                 title: 'L’app WAC',
-                text: 'Ton État de Forme calculé chaque matin sur 6 signaux physiologiques, l’analyse de tes séances, ta récupération nocturne et le suivi de ton cycle. Gratuite, sans abonnement obligatoire.',
+                text: 'Ton État de Forme calculé chaque matin à partir de 5 piliers, l’analyse de tes séances, ta récupération nocturne et le suivi de ton cycle. Gratuite, sans abonnement obligatoire.',
               },
               {
                 title: 'Livraison offerte en France',
@@ -880,7 +879,7 @@ export default function ShopLanding({
             <div className="order-2 lg:order-1">
               <PhoneShot
                 src={['/videos/app/dashboard-1.mp4', '/videos/app/dashboard-2.mp4']}
-                alt="Dashboards Performances & Santé de l'app WAC"
+                alt="Tableaux de bord Performances et Vitalité de l'app WAC"
                 width={260}
               />
             </div>
@@ -904,7 +903,7 @@ export default function ShopLanding({
                   style={{ fontFamily: 'var(--font-roboto)', color: 'var(--color-primary-beige)', opacity: 0.9, lineHeight: 1.6 }}
                 >
                   Le bracelet mesure, l&apos;app t&apos;explique. Chaque matin, ton État de Forme
-                  est calculé à partir de six signaux physiologiques — tu sais si c&apos;est un jour
+                  est calculé à partir de cinq piliers — tu sais si c&apos;est un jour
                   à envoyer, ou un jour à récupérer.
                 </p>
               </Reveal>
